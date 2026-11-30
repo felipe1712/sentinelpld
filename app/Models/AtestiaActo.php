@@ -15,6 +15,8 @@ class AtestiaActo extends Model
 
     protected $fillable = [
         'tenant_id', 'notaria_id', 'apartado', 'tipo_inciso', 'subtipo', 'instrumento_no',
+        'prioridad', 'tipo_alerta', 'descripcion_alerta', 'referencia_aviso',
+        'persona_aviso_json', 'datos_formato_json', 'xml_generado', 'xml_generado_en',
         'fecha_otorgamiento', 'fecha_protocolizacion', 'valor_precio', 'valor_catastral',
         'valor_comercial', 'monto_garantia', 'contribuciones_accesorios',
         'monto_computable_umbral', 'uma_valor_aplicado', 'valor_en_umas', 'moneda',
@@ -25,6 +27,9 @@ class AtestiaActo extends Model
     protected $casts = [
         'fecha_otorgamiento'        => 'date',
         'fecha_protocolizacion'     => 'date',
+        'xml_generado_en'           => 'datetime',
+        'persona_aviso_json'        => 'array',
+        'datos_formato_json'        => 'array',
         'valor_precio'              => 'decimal:2',
         'valor_catastral'           => 'decimal:2',
         'valor_comercial'           => 'decimal:2',

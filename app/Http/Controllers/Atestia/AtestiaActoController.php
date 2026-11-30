@@ -12,6 +12,7 @@ use App\Models\AtestiaPago;
 use App\Services\Atestia\ActoThresholdAndAccumulationService;
 use App\Services\Atestia\AvisoCalendarService;
 use App\Services\Atestia\CashMonitorService;
+use App\Services\Atestia\FepXmlGeneratorService;
 use Illuminate\Http\Request;
 
 class AtestiaActoController extends Controller
@@ -21,6 +22,7 @@ class AtestiaActoController extends Controller
         $notaria = AtestiaNotaria::first();
         $apartado = $notaria?->perfil_apartado ?? 'A';
         $catalogo = config("atestia.catalogo_actos.{$apartado}", []);
+        $fepCatalogos = config('fep_catalogos', []);
 
         $actos = AtestiaActo::with(['partes.cliente', 'pagos'])->latest()->paginate(15);
         $clientes = AtestiaCliente::with('personasRelacionadas')
@@ -28,18 +30,21 @@ class AtestiaActoController extends Controller
             ->orderBy('nombre_razon_social')
             ->get();
 
-        return view('atestia.actos.index', compact('actos', 'clientes', 'apartado', 'catalogo'));
+        return view('atestia.actos.index', compact('actos', 'clientes', 'apartado', 'catalogo', 'fepCatalogos'));
     }
 
     public function store(
         Request $request,
         ActoThresholdAndAccumulationService $thresholdSvc,
-        AvisoCalendarService $avisoSvc
+        AvisoCalendarService $avisoSvc,
+        FepXmlGeneratorService $xmlSvc
     ) {
         $notaria = AtestiaNotaria::firstOrFail();
 
         $inciso = $request->input('tipo_inciso');
-        $requiereMontoPositivo = in_array($inciso, ['a', 'd', 'e'], true);
+        $subtipo = $request->input('subtipo');
+        $esFormatoFep = $subtipo && array_key_exists($subtipo, config('fep_catalogos.formatos', []));
+        $requiereMontoPositivo = ! $esFormatoFep && in_array($inciso, ['a', 'd', 'e'], true);
 
         $data = $request->validate([
             'apartado'                  => 'required|in:A,B',
@@ -47,13 +52,19 @@ class AtestiaActoController extends Controller
             'subtipo'                   => 'nullable|string|max:64',
             'instrumento_no'            => 'nullable|string|max:64',
             'fecha_otorgamiento'        => 'required|date',
-            'valor_precio'              => $requiereMontoPositivo ? 'required|numeric|gt:0' : 'required|numeric|min:0',
+            'valor_precio'              => $requiereMontoPositivo ? 'required|numeric|gt:0' : 'nullable|numeric|min:0',
             'valor_catastral'           => 'nullable|numeric|min:0',
             'valor_comercial'           => 'nullable|numeric|min:0',
             'monto_garantia'            => 'nullable|numeric|min:0',
             'contribuciones_accesorios' => 'nullable|numeric|min:0',
             'cliente_id'                => 'required|uuid|exists:atestia_clientes,id',
             'rol_parte'                 => 'required|string|max:32',
+            'prioridad'                 => 'nullable|in:1,2',
+            'tipo_alerta'               => 'nullable|string|max:8',
+            'descripcion_alerta'        => 'nullable|string|max:500',
+            'referencia_aviso'          => 'nullable|string|max:64',
+            'persona_aviso'             => 'nullable|array',
+            'datos_formato'             => 'nullable|array',
         ], [
             'valor_precio.gt'             => 'El monto/precio pactado debe ser mayor a 0 para este tipo de acto.',
             'fecha_otorgamiento.required' => 'La fecha de otorgamiento es obligatoria.',
@@ -73,15 +84,34 @@ class AtestiaActoController extends Controller
             }
         }
 
+        $datosFormato = (array) ($data['datos_formato'] ?? []);
+        $valorPrecio = (float) ($data['valor_precio'] ?? 0);
+        if ($valorPrecio <= 0 && $esFormatoFep) {
+            $valorPrecio = (float) (
+                $datosFormato['valor_avaluo']
+                ?? $datosFormato['monto_operacion']
+                ?? $datosFormato['monto_cesion']
+                ?? $datosFormato['monto_patrimonio']
+                ?? $datosFormato['capital_fijo']
+                ?? 0
+            );
+        }
+
         $acto = AtestiaActo::create([
             'tenant_id'                 => $notaria->tenant_id,
             'notaria_id'                => $notaria->id,
             'apartado'                  => $data['apartado'],
             'tipo_inciso'               => $data['tipo_inciso'],
-            'subtipo'                   => $data['subtipo'] ?? null,
+            'subtipo'                   => $subtipo ?: null,
             'instrumento_no'            => $data['instrumento_no'] ?? null,
+            'prioridad'                 => (int) ($data['prioridad'] ?? 1),
+            'tipo_alerta'               => $data['tipo_alerta'] ?? '100',
+            'descripcion_alerta'        => $data['descripcion_alerta'] ?? null,
+            'referencia_aviso'          => $data['referencia_aviso'] ?? null,
+            'persona_aviso_json'        => $data['persona_aviso'] ?? null,
+            'datos_formato_json'        => ! empty($datosFormato) ? $datosFormato : null,
             'fecha_otorgamiento'        => $data['fecha_otorgamiento'],
-            'valor_precio'              => $data['valor_precio'],
+            'valor_precio'              => $valorPrecio,
             'valor_catastral'           => $data['valor_catastral'] ?? 0,
             'valor_comercial'           => $data['valor_comercial'] ?? 0,
             'monto_garantia'            => $data['monto_garantia'] ?? 0,
@@ -94,10 +124,14 @@ class AtestiaActoController extends Controller
             'acto_id'    => $acto->id,
             'cliente_id' => $data['cliente_id'],
             'rol'        => $data['rol_parte'],
-            'monto'      => $data['valor_precio'],
+            'monto'      => $valorPrecio,
         ]);
 
         $eval = $thresholdSvc->evaluateActo($acto);
+
+        if ($esFormatoFep) {
+            $xmlSvc->generateAndSave($acto);
+        }
 
         if ($eval['por_acumulacion']) {
             AtestiaAlerta::create([
@@ -142,6 +176,10 @@ class AtestiaActoController extends Controller
             . number_format($eval['uma_aplicada'], 2)
             . " · Umbral: {$umbralTxt} · Resultado: {$resultadoTxt}.";
 
+        if ($esFormatoFep) {
+            $mensaje .= ' XML UIF generado automáticamente y listo para descarga.';
+        }
+
         $redirect = redirect()->route('atestia.actos.index')->with('success', $mensaje);
 
         if ($data['fecha_otorgamiento'] < '2025-07-17') {
@@ -149,6 +187,24 @@ class AtestiaActoController extends Controller
         }
 
         return $redirect;
+    }
+
+    public function downloadXml(string $id, FepXmlGeneratorService $xmlSvc)
+    {
+        $acto = AtestiaActo::findOrFail($id);
+        $xml = $acto->xml_generado ?: $xmlSvc->generateAndSave($acto);
+
+        if (! $xml) {
+            return back()->with('error', 'Este acto no tiene un formato XML UIF asociado.');
+        }
+
+        $inst = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($acto->instrumento_no ?: 'SN'));
+        $filename = "{$inst}_{$acto->subtipo}.xml";
+
+        return response($xml, 200, [
+            'Content-Type'        => 'application/xml; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
     }
 
     public function confirm(string $id)

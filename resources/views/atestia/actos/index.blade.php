@@ -10,16 +10,30 @@
     </div>
 
     <div class="row">
-        <div class="col-lg-4">
+        <div class="col-lg-5">
             <div class="card">
                 <div class="card-header"><h5 class="mb-0">Registrar Nuevo Acto</h5></div>
                 <div class="card-body">
-                    <form method="POST" action="{{ route('atestia.actos.store') }}">
+                    <form method="POST" action="{{ route('atestia.actos.store') }}" id="form-acto">
                         @csrf
-                        <input type="hidden" name="apartado" value="{{ $apartado }}">
+                        <input type="hidden" name="apartado" id="input-apartado" value="{{ $apartado }}">
+                        <div class="mb-2">
+                            <label class="form-label">Formato UIF / Reporte XML (1 al 10)</label>
+                            <select name="subtipo" id="select-subtipo" class="form-select">
+                                <option value="">— Sin formato XML específico (ej. Inmueble A-a) —</option>
+                                @foreach(($fepCatalogos['formatos'] ?? []) as $slug => $info)
+                                    <option value="{{ $slug }}"
+                                            data-apartado="{{ $info['apartado'] }}"
+                                            data-inciso="{{ $info['inciso'] }}"
+                                            {{ old('subtipo') === $slug ? 'selected' : '' }}>
+                                        {{ $info['nombre'] }} ({{ $info['apartado'] }}-{{ $info['inciso'] }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                         <div class="mb-2">
                             <label class="form-label">Inciso LFPIORPI <span class="text-danger">*</span></label>
-                            <select name="tipo_inciso" class="form-select @error('tipo_inciso') is-invalid @enderror" required>
+                            <select name="tipo_inciso" id="select-inciso" class="form-select @error('tipo_inciso') is-invalid @enderror" required>
                                 @foreach($catalogo as $inciso => $info)
                                     <option value="{{ $inciso }}" {{ old('tipo_inciso') === $inciso ? 'selected' : '' }}>
                                         {{ strtoupper($apartado) }}-{{ $inciso }} · {{ $info['nombre'] }}
@@ -30,10 +44,13 @@
                         </div>
                         <div class="mb-2">
                             <label class="form-label">Compareciente / Cliente <span class="text-danger">*</span></label>
-                            <select name="cliente_id" class="form-select @error('cliente_id') is-invalid @enderror" required>
+                            <select name="cliente_id" id="select-cliente" class="form-select @error('cliente_id') is-invalid @enderror" required>
                                 <option value="">— Seleccionar cliente —</option>
                                 @foreach($clientes as $c)
-                                    <option value="{{ $c->id }}" {{ old('cliente_id') === $c->id ? 'selected' : '' }}>
+                                    <option value="{{ $c->id }}"
+                                            data-tipo="{{ $c->tipo }}"
+                                            data-nombre="{{ $c->nombre_razon_social }}"
+                                            {{ old('cliente_id') === $c->id ? 'selected' : '' }}>
                                         {{ $c->nombre_razon_social }} ({{ $c->tipo }})
                                     </option>
                                 @endforeach
@@ -59,10 +76,10 @@
                                 @error('fecha_otorgamiento')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row" id="monto-base-row">
                             <div class="col-6 mb-2">
-                                <label class="form-label">Precio Pactado (MXN) <span class="text-danger">*</span></label>
-                                <input type="number" step="0.01" min="0.01" name="valor_precio" class="form-control @error('valor_precio') is-invalid @enderror" value="{{ old('valor_precio') }}" required>
+                                <label class="form-label">Precio / Monto (MXN)</label>
+                                <input type="number" step="0.01" min="0" name="valor_precio" id="input-valor-precio" class="form-control @error('valor_precio') is-invalid @enderror" value="{{ old('valor_precio') }}">
                                 @error('valor_precio')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-6 mb-2">
@@ -74,13 +91,16 @@
                             <label class="form-label">Contribuciones y Accesorios (se excluyen de umbral)</label>
                             <input type="number" step="0.01" min="0" name="contribuciones_accesorios" class="form-control" value="{{ old('contribuciones_accesorios', '0') }}">
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Guardar y Evaluar Umbral</button>
+
+                        @include('atestia.actos.partials.fep_formatos')
+
+                        <button type="submit" class="btn btn-primary w-100">Guardar, Evaluar y Generar XML</button>
                     </form>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-8">
+        <div class="col-lg-7">
             <div class="card">
                 <div class="card-header"><h5 class="mb-0">Listado de Actos</h5></div>
                 <div class="card-body table-responsive">
@@ -88,11 +108,11 @@
                         <thead>
                             <tr>
                                 <th>Instrumento</th>
-                                <th>Tipo</th>
+                                <th>Tipo / Formato</th>
                                 <th>Fecha</th>
-                                <th>UMAs (UMA)</th>
+                                <th>UMAs</th>
                                 <th>Estado</th>
-                                <th>Acciones y Pagos (Art. 32/33)</th>
+                                <th>Acciones, XML y Pagos</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -108,7 +128,12 @@
                                 @endphp
                                 <tr>
                                     <td>{{ $acto->instrumento_no ?? 'S/N' }}</td>
-                                    <td>{{ $acto->apartado }}-{{ $acto->tipo_inciso }}</td>
+                                    <td>
+                                        <div>{{ $acto->apartado }}-{{ $acto->tipo_inciso }}</div>
+                                        @if($acto->subtipo)
+                                            <small class="text-muted">{{ $acto->subtipo }}</small>
+                                        @endif
+                                    </td>
                                     <td>{{ $acto->fecha_otorgamiento?->format('Y-m-d') }}</td>
                                     <td>
                                         <strong>{{ number_format($acto->valor_en_umas, 2) }}</strong>
@@ -119,6 +144,11 @@
                                     </td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1 mb-1">
+                                            @if($acto->xml_generado || ($acto->subtipo && array_key_exists($acto->subtipo, $fepCatalogos['formatos'] ?? [])))
+                                                <a href="{{ route('atestia.actos.xml', $acto->id) }}" class="btn btn-xs btn-outline-dark" title="Descargar XML UIF">
+                                                    <i class="ti ti-file-code"></i> XML
+                                                </a>
+                                            @endif
                                             @if(in_array($acto->estado, ['borrador', 'evaluado']))
                                                 <form method="POST" action="{{ route('atestia.actos.confirm', $acto->id) }}">
                                                     @csrf
@@ -164,4 +194,126 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('script')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const subtipoSel = document.getElementById('select-subtipo');
+    const incisoSel = document.getElementById('select-inciso');
+    const apartadoInp = document.getElementById('input-apartado');
+    const generalBox = document.getElementById('fep-general-box');
+    const sections = document.querySelectorAll('.fep-section');
+    const tplPersona = document.getElementById('tpl-persona-inner');
+    let itemCounter = 0;
+
+    function hydratePersonaBlocks(container) {
+        container.querySelectorAll('.fep-persona-block').forEach(block => {
+            if (block.dataset.hydrated) return;
+            const prefix = block.dataset.prefix;
+            const html = tplPersona.innerHTML.replaceAll('__PREFIX__', prefix);
+            block.innerHTML = html;
+            block.dataset.hydrated = '1';
+
+            const tpSel = block.querySelector('.fep-tp-select');
+            const pf = block.querySelector('.fep-tp-pf');
+            const pm = block.querySelector('.fep-tp-pm');
+            const fid = block.querySelector('.fep-tp-fid');
+
+            const syncTp = () => {
+                const v = tpSel.value;
+                pf.style.display = v === 'PF' ? 'flex' : 'none';
+                pm.style.display = v === 'PM' ? 'flex' : 'none';
+                fid.style.display = v === 'FID' ? 'flex' : 'none';
+                pf.querySelectorAll('input,select').forEach(el => el.disabled = (v !== 'PF'));
+                pm.querySelectorAll('input,select').forEach(el => el.disabled = (v !== 'PM'));
+                fid.querySelectorAll('input,select').forEach(el => el.disabled = (v !== 'FID'));
+            };
+            tpSel.addEventListener('change', syncTp);
+            syncTp();
+        });
+    }
+
+    function syncFormato() {
+        const val = subtipoSel.value;
+        const opt = subtipoSel.options[subtipoSel.selectedIndex];
+        if (val && opt.dataset.inciso) {
+            if (incisoSel.querySelector(`option[value="${opt.dataset.inciso}"]`)) {
+                incisoSel.value = opt.dataset.inciso;
+            }
+            if (opt.dataset.apartado) {
+                apartadoInp.value = opt.dataset.apartado;
+            }
+        }
+
+        generalBox.style.display = val ? 'block' : 'none';
+        generalBox.querySelectorAll('input,select').forEach(el => el.disabled = !val);
+
+        sections.forEach(sec => {
+            const active = sec.dataset.formato === val;
+            sec.style.display = active ? 'block' : 'none';
+            sec.querySelectorAll('input,select,textarea').forEach(el => {
+                if (!active) {
+                    el.disabled = true;
+                } else {
+                    el.disabled = false;
+                }
+            });
+            if (active) {
+                hydratePersonaBlocks(sec);
+            }
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        const addBtn = e.target.closest('.fep-add-btn');
+        if (addBtn) {
+            const target = document.querySelector(addBtn.dataset.target);
+            const tpl = document.querySelector(addBtn.dataset.tpl);
+            if (!target || !tpl) return;
+            const idx = itemCounter++;
+            let html = tpl.innerHTML.replaceAll('__IDX__', idx);
+            if (addBtn.dataset.prefix) {
+                html = html.replaceAll('__PREFIX__', addBtn.dataset.prefix);
+            }
+            const wrap = document.createElement('div');
+            wrap.innerHTML = html.trim();
+            const node = wrap.firstElementChild;
+            target.appendChild(node);
+            hydratePersonaBlocks(node);
+        }
+
+        const rmBtn = e.target.closest('.fep-rm-btn');
+        if (rmBtn) {
+            rmBtn.closest('.fep-item')?.remove();
+        }
+    });
+
+    // Precargar <persona_aviso> desde el cliente seleccionado (si es PF)
+    const clienteSel = document.getElementById('select-cliente');
+    clienteSel?.addEventListener('change', function () {
+        const opt = this.options[this.selectedIndex];
+        if (!opt || opt.dataset.tipo !== 'PF') return;
+        const parts = (opt.dataset.nombre || '').trim().split(/\s+/);
+        const paNom = document.getElementById('pa_nombre');
+        const paPat = document.getElementById('pa_paterno');
+        const paMat = document.getElementById('pa_materno');
+        if (paNom && !paNom.value && parts.length >= 1) {
+            if (parts.length >= 3) {
+                paMat.value = parts.pop();
+                paPat.value = parts.pop();
+                paNom.value = parts.join(' ');
+            } else if (parts.length === 2) {
+                paNom.value = parts[0];
+                paPat.value = parts[1];
+            } else {
+                paNom.value = parts[0];
+            }
+        }
+    });
+
+    subtipoSel.addEventListener('change', syncFormato);
+    syncFormato();
+});
+</script>
 @endsection

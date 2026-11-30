@@ -109,6 +109,7 @@ Route::middleware(['auth', 'password.changed'])->prefix('app')->name('atestia.')
     Route::middleware(['permission:atestia.actos.registrar'])->group(function () {
         Route::get('/actos', [App\Http\Controllers\Atestia\AtestiaActoController::class, 'index'])->name('actos.index');
         Route::post('/actos', [App\Http\Controllers\Atestia\AtestiaActoController::class, 'store'])->name('actos.store');
+        Route::get('/actos/{id}/xml', [App\Http\Controllers\Atestia\AtestiaActoController::class, 'downloadXml'])->name('actos.xml');
         Route::post('/actos/{id}/confirm', [App\Http\Controllers\Atestia\AtestiaActoController::class, 'confirm'])->name('actos.confirm');
         Route::post('/actos/{id}/pagos', [App\Http\Controllers\Atestia\AtestiaActoController::class, 'storePago'])->name('actos.pagos.store');
     });
