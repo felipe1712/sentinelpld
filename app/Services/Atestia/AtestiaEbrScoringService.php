@@ -6,7 +6,10 @@ use App\Models\AtestiaActo;
 use App\Models\AtestiaAlerta;
 use App\Models\AtestiaCliente;
 use App\Models\AtestiaGradoRiesgo;
+use App\Models\AtestiaMetodologia;
+use App\Models\AtestiaParametro;
 use App\Models\AtestiaPerfilTransaccional;
+use App\Models\AtestiaVinculoPep;
 
 class AtestiaEbrScoringService
 {
@@ -81,13 +84,28 @@ class AtestiaEbrScoringService
         $factoresDetalle = [];
         $datosFaltantes = [];
 
-        foreach (self::INDICATOR_WEIGHTS as $elemento => $pesos) {
+        $metodologia = AtestiaMetodologia::with(['indicadores', 'mitigantes'])
+            ->where('notaria_id', $cliente->notaria_id)
+            ->where('estado', 'publicada')
+            ->latest('aprobado_en')
+            ->first();
+
+        $elementWeights = $metodologia?->element_weights_json ?: self::ELEMENT_WEIGHTS;
+        if ($metodologia && $metodologiaVer === self::METODOLOGIA_VERSION) {
+            $metodologiaVer = $metodologia->version;
+        }
+
+        $indicadoresCatalog = $this->resolveIndicatorsCatalog($metodologia);
+
+        foreach ($indicadoresCatalog as $elemento => $defs) {
             $sumaPonderada = 0.0;
             $sumaPesos = 0.0;
 
-            foreach ($pesos as $clave => $peso) {
+            foreach ($defs as $clave => $def) {
+                $peso = (float) $def['peso'];
                 $raw = $indicadores[$elemento][$clave] ?? null;
-                if ($raw === null) {
+                $datoNoObtenido = ($raw === null);
+                if ($datoNoObtenido) {
                     // Regla Doc 02 §4.4 & T15: dato faltante puntúa 2 (alto)
                     $valor = 2;
                     $datosFaltantes[] = "{$elemento}.{$clave}";
@@ -101,9 +119,13 @@ class AtestiaEbrScoringService
                 $sumaPesos += $peso;
 
                 $factoresDetalle[$elemento][$clave] = [
-                    'valor' => $valor,
-                    'peso'  => $peso,
-                    'nota'  => $nota,
+                    'indicador_id'     => $def['id'] ?? null,
+                    'valor'            => $valor,
+                    'peso'             => $peso,
+                    'criterio_aplicado'=> $def['criterio'] ?? 'Escala normativa 0-3',
+                    'dato_fuente'      => $def['fuente'] ?? 'Expediente cliente',
+                    'dato_no_obtenido' => $datoNoObtenido,
+                    'nota'             => $nota,
                 ];
             }
 
@@ -128,10 +150,10 @@ class AtestiaEbrScoringService
         }
 
         $puntaje = round(
-            (self::ELEMENT_WEIGHTS['actos'] * $residuales['actos']) +
-            (self::ELEMENT_WEIGHTS['clientes'] * $residuales['clientes']) +
-            (self::ELEMENT_WEIGHTS['geografia'] * $residuales['geografia']) +
-            (self::ELEMENT_WEIGHTS['canales'] * $residuales['canales']),
+            (($elementWeights['actos'] ?? 0.25) * ($residuales['actos'] ?? 0.0)) +
+            (($elementWeights['clientes'] ?? 0.35) * ($residuales['clientes'] ?? 0.0)) +
+            (($elementWeights['geografia'] ?? 0.20) * ($residuales['geografia'] ?? 0.0)) +
+            (($elementWeights['canales'] ?? 0.20) * ($residuales['canales'] ?? 0.0)),
             2
         );
 
@@ -141,11 +163,19 @@ class AtestiaEbrScoringService
             default          => 'BAJO',
         };
 
+        $reglasDurasFlags = $this->mergePepLinksIntoFlags($cliente, $acto, $reglasDurasFlags);
         $reglaForzada = $this->applyHardRules($cliente, $reglasDurasFlags, $grado, $acto);
         if ($reglaForzada !== null) {
-            $grado = $reglaForzada === 'PEP_NACIONAL_MIN_MEDIO' && $grado === 'BAJO'
-                ? 'MEDIO'
-                : ($reglaForzada === 'PEP_NACIONAL_MIN_MEDIO' ? $grado : 'ALTO');
+            if ($reglaForzada === 'PEP_NACIONAL_MIN_MEDIO') {
+                $grado = $grado === 'BAJO' ? 'MEDIO' : $grado;
+            } elseif ($reglaForzada === 'PEP_ASIMILADO_EXTRANJERA') {
+                $gradoAsim = strtoupper((string) AtestiaParametro::getValor('pep_asimilado_extranjero_grado', 'ALTO'));
+                if ($gradoAsim === 'ALTO' || ($gradoAsim === 'MEDIO' && $grado === 'BAJO')) {
+                    $grado = $gradoAsim;
+                }
+            } else {
+                $grado = 'ALTO';
+            }
         }
 
         if (! empty($datosFaltantes)) {
@@ -208,6 +238,11 @@ class AtestiaEbrScoringService
             return 'PEP_EXTRANJERA_ALTO';
         }
 
+        if (! empty($flags['pep_asimilado_extranjera'])) {
+            $this->createHardAlert($cliente, $acto, 'A02', 'ALTA', 'Asimilado de PEP Extranjera confirmado (Art. 23 Quáter - política de la notaría)');
+            return 'PEP_ASIMILADO_EXTRANJERA';
+        }
+
         if (! empty($flags['no_residente_jurisdiccion_uif'])) {
             $this->createHardAlert($cliente, $acto, 'A04', 'ALTA', 'No residente vinculado a jurisdicción en lista UIF');
             return 'JURISDICCION_UIF_ALTO';
@@ -249,5 +284,65 @@ class AtestiaEbrScoringService
             'detalle_json' => ['origen' => 'motor_ebr'],
             'sla_vence_en' => $severidad === 'CRITICA' ? now()->endOfDay() : now()->addWeekdays(2),
         ]);
+    }
+
+    protected function resolveIndicatorsCatalog(?AtestiaMetodologia $metodologia): array
+    {
+        if (! $metodologia || $metodologia->indicadores->isEmpty()) {
+            $catalog = [];
+            foreach (self::INDICATOR_WEIGHTS as $elemento => $pesos) {
+                foreach ($pesos as $clave => $peso) {
+                    $catalog[$elemento][$clave] = [
+                        'id'       => null,
+                        'peso'     => $peso,
+                        'criterio' => 'Escala normativa 0-3',
+                        'fuente'   => 'Expediente cliente',
+                    ];
+                }
+            }
+            return $catalog;
+        }
+
+        $catalog = [];
+        foreach ($metodologia->indicadores as $ind) {
+            $catalog[$ind->elemento][$ind->clave] = [
+                'id'       => $ind->id,
+                'peso'     => (float) $ind->peso,
+                'criterio' => $ind->criterio_valoracion,
+                'fuente'   => $ind->fuente_dato,
+            ];
+        }
+        return $catalog;
+    }
+
+    protected function mergePepLinksIntoFlags(AtestiaCliente $cliente, ?AtestiaActo $acto, array $flags): array
+    {
+        $vinculos = AtestiaVinculoPep::with('pep')
+            ->where('cliente_id', $cliente->id)
+            ->whereIn('estado', ['confirmado', 'por_confirmar'])
+            ->get();
+
+        foreach ($vinculos as $vinculo) {
+            if ($vinculo->estado === 'por_confirmar') {
+                $this->createHardAlert(
+                    $cliente,
+                    $acto,
+                    'A19',
+                    'ALTA',
+                    'Posible vínculo con PEP sin confirmar o sin evidencia (análisis escrito obligatorio)'
+                );
+                continue;
+            }
+
+            if ($vinculo->estado === 'confirmado' && $vinculo->pep) {
+                if ($vinculo->pep->ambito === 'extranjera') {
+                    $flags['pep_asimilado_extranjera'] = true;
+                } else {
+                    $flags['pep_nacional'] = true;
+                }
+            }
+        }
+
+        return $flags;
     }
 }

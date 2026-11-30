@@ -1,0 +1,406 @@
+{
+ "Anexo 2 Bis": {
+  "titulo": "Datos de identificación para el alta y registro de quienes realicen Actividades Vulnerables, cuando actúen a través de un fideicomiso",
+  "secciones": [
+   {
+    "seccion": "I. Datos del fideicomiso.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Número, identificador o referencia del fideicomiso."
+     },
+     {
+      "num": "ii",
+      "texto": "Fecha de constitución."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iv",
+      "texto": "¿Cotiza en bolsa de valores?"
+     }
+    ]
+   },
+   {
+    "seccion": "II. Datos del fiduciario.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Denominación o razón social."
+     },
+     {
+      "num": "ii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     }
+    ]
+   },
+   {
+    "seccion": "II.I. Datos del delegado fiduciario, persona física.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Primer apellido, segundo apellido y nombre(s), sin abreviaturas."
+     },
+     {
+      "num": "ii",
+      "texto": "Fecha de Nacimiento."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iv",
+      "texto": "Clave Única de Registro de Población."
+     },
+     {
+      "num": "v",
+      "texto": "País de Nacionalidad."
+     },
+     {
+      "num": "vi",
+      "texto": "País de Nacimiento."
+     }
+    ]
+   },
+   {
+    "seccion": "III. Datos de los fideicomitentes.",
+    "campos": []
+   },
+   {
+    "seccion": "III.I. Cuando se trata de persona física.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Primer apellido, segundo apellido y nombre(s), sin abreviaturas."
+     },
+     {
+      "num": "ii",
+      "texto": "Fecha de nacimiento."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iv",
+      "texto": "Clave Única de Registro de Población."
+     },
+     {
+      "num": "v",
+      "texto": "País de nacionalidad."
+     },
+     {
+      "num": "vi",
+      "texto": "País de nacimiento."
+     }
+    ]
+   },
+   {
+    "seccion": "III.II. Cuando se trata de persona moral.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Denominación o razón social."
+     },
+     {
+      "num": "ii",
+      "texto": "Fecha de constitución."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iv",
+      "texto": "País de nacionalidad."
+     }
+    ]
+   },
+   {
+    "seccion": "III.III. Cuando se trata de un fideicomiso.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Número, identificador o referencia del fideicomiso."
+     },
+     {
+      "num": "ii",
+      "texto": "Fecha de constitución."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iv",
+      "texto": "Denominación del fiduciario."
+     }
+    ]
+   },
+   {
+    "seccion": "IV. Datos de los fideicomisarios.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "¿Los fideicomisarios están determinados?"
+     }
+    ]
+   },
+   {
+    "seccion": "IV.I. Cuando se trata de persona física.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Primer apellido, segundo apellido y nombre(s), sin abreviaturas."
+     },
+     {
+      "num": "ii",
+      "texto": "Fecha de nacimiento."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iv",
+      "texto": "Clave Única de Registro de Población."
+     },
+     {
+      "num": "v",
+      "texto": "País de nacionalidad."
+     },
+     {
+      "num": "vi",
+      "texto": "País de nacimiento."
+     }
+    ]
+   },
+   {
+    "seccion": "IV.II. Cuando se trata de persona moral.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Denominación o razón social."
+     },
+     {
+      "num": "ii",
+      "texto": "Fecha de constitución."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iv",
+      "texto": "País de nacionalidad."
+     }
+    ]
+   },
+   {
+    "seccion": "IV.III. Cuando se trata de un fideicomiso.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Número, identificador o referencia del fideicomiso."
+     },
+     {
+      "num": "ii",
+      "texto": "Fecha de constitución."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iv",
+      "texto": "Denominación del fiduciario."
+     }
+    ]
+   }
+  ]
+ },
+ "Anexo 2 Ter": {
+  "titulo": "Datos de identificación para el alta y registro de quienes realicen Actividades Vulnerables a través de otra figura jurídica",
+  "secciones": [
+   {
+    "seccion": "I. Datos de la figura jurídica.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Número, identificador o referencia de otra figura jurídica."
+     },
+     {
+      "num": "ii",
+      "texto": "Tipo de figura jurídica.",
+      "opciones": [
+       "Asociación en participación.",
+       "Otra."
+      ]
+     },
+     {
+      "num": "iii",
+      "texto": "Descripción cuando sea Otra."
+     },
+     {
+      "num": "iv",
+      "texto": "Fecha de creación."
+     },
+     {
+      "num": "v",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "vi",
+      "texto": "País de Nacionalidad."
+     }
+    ]
+   },
+   {
+    "seccion": "II. Datos de los integrantes.",
+    "campos": []
+   },
+   {
+    "seccion": "II.I. Cuando se trata de persona física.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Primer apellido, segundo apellido y nombre(s), sin abreviaturas."
+     },
+     {
+      "num": "ii",
+      "texto": "Fecha de Nacimiento."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iv",
+      "texto": "Clave Única de Registro de Población."
+     },
+     {
+      "num": "v",
+      "texto": "País de nacionalidad."
+     },
+     {
+      "num": "vi",
+      "texto": "País de nacimiento."
+     },
+     {
+      "num": "vii",
+      "texto": "Figura del integrante.",
+      "opciones": [
+       "Asociante.",
+       "Asociado.",
+       "Otro."
+      ]
+     },
+     {
+      "num": "viii",
+      "texto": "Descripción cuando sea Otro."
+     }
+    ]
+   },
+   {
+    "seccion": "II.II. Cuando se trate de persona moral.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Denominación o razón social."
+     },
+     {
+      "num": "ii",
+      "texto": "Fecha de constitución."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iv",
+      "texto": "País de nacionalidad."
+     },
+     {
+      "num": "v",
+      "texto": "Figura del integrante.",
+      "opciones": [
+       "Asociante.",
+       "Asociado.",
+       "Otro."
+      ]
+     },
+     {
+      "num": "vi",
+      "texto": "Descripción cuando sea Otro."
+     }
+    ]
+   }
+  ]
+ },
+ "Anexo 10": {
+  "titulo": "Información que las autoridades y organismos deben proporcionar a la UIF sobre las personas servidoras públicas consideradas PEP (Ley Art. 51 Ter)",
+  "secciones": [
+   {
+    "seccion": "I.    Datos Personales:",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Nombre(s), primer y segundo apellidos, sin abreviaturas."
+     },
+     {
+      "num": "ii",
+      "texto": "Clave del Registro Federal de Contribuyentes."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave Única de Registro de Población."
+     },
+     {
+      "num": "iv",
+      "texto": "Fecha de Nacimiento."
+     },
+     {
+      "num": "v",
+      "texto": "Cargo."
+     },
+     {
+      "num": "vi",
+      "texto": "Área de adscripción compuesto de los elementos siguientes: ámbito, Estado, Municipio e Institución en que labora."
+     },
+     {
+      "num": "vii",
+      "texto": "Domicilio, compuesto de los elementos siguientes: nombre de la calle, avenida o vía de que se trate, debidamente especificada; número exterior y, en su caso, interior; colonia o urbanización; demarcación territorial, municipio o demarcación política similar que corresponda, en su caso; ciudad o población, entidad federativa, estado, provincia, departamento o demarcación política similar que corresponda, en su caso, y código postal."
+     },
+     {
+      "num": "viii",
+      "texto": "Fecha de alta y fecha de baja en el puesto."
+     }
+    ]
+   },
+   {
+    "seccion": "II.    Dependientes económicos.",
+    "campos": [
+     {
+      "num": "i",
+      "texto": "Nombre(s), primer y segundo apellidos, sin abreviaturas del dependiente económico."
+     },
+     {
+      "num": "ii",
+      "texto": "Clave Única de Registro de Población del dependiente económico."
+     },
+     {
+      "num": "iii",
+      "texto": "Clave del Registro Federal de Contribuyentes del dependiente económico."
+     },
+     {
+      "num": "iv",
+      "texto": "Parentesco."
+     }
+    ]
+   }
+  ]
+ }
+}

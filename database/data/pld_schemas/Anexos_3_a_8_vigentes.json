@@ -1,0 +1,959 @@
+{
+ "meta": {
+  "fuentes": [
+   "Reglas de carácter general LFPIORPI, DOF 23-ago-2013 (Acuerdo 02/2013), compilado con reforma DOF 24-jul-2014",
+   "Acuerdo 126/2020, DOF 30-nov-2020: NO modifica ningún Anexo (solo Arts. 4, 5, 10 Bis–Quinquies, 34 Bis)",
+   "Acuerdo 115/2026, DOF 7-ago-2026, Artículo Segundo (reforma de Anexos)"
+  ],
+  "criterio": "Texto vigente = base 2013/2014 con los numerales reformados/derogados/adicionados por 2026 sustituidos; \"...\" de la reforma = se conserva el texto anterior. Los numerales no reformados conservan \"Cliente o Usuario\" y \"Dueño Beneficiario\" en su literal, aunque la reforma use \"Usuaria\" y \"Beneficiario Controlador\".",
+  "vigencia": "Reforma 2026 en vigor 30-nov-2026 (Acuerdo 115/2026). Hoy 30-nov-2026.",
+  "fixes": [
+   "4 b.iv párrafo 3 = base 2014 (la reforma 2026 lo marca \"...\")"
+  ],
+  "conteo": {
+   "3": {
+    "a": 10,
+    "b": 5
+   },
+   "4": {
+    "a": 9,
+    "b": 5
+   },
+   "4 BIS": {
+    "a": 7,
+    "b": 4
+   },
+   "5": {
+    "a": 7,
+    "b": 5
+   },
+   "6": {
+    "a": 9,
+    "b": 5
+   },
+   "6 BIS": {
+    "a": 6,
+    "b": 5
+   },
+   "7": {
+    "a": 7,
+    "b": 0
+   },
+   "7 BIS": {
+    "a": 4,
+    "b": 0
+   },
+   "8": {
+    "a": 4,
+    "b": 4
+   }
+  }
+ },
+ "anexos": {
+  "3": {
+   "nombre": "Anexo 3 — Persona física mexicana / extranjera residente temporal o permanente",
+   "numerales": [
+    {
+     "clave": "a",
+     "origen": "2013",
+     "parrafos": [
+      "Asentar los siguientes datos:"
+     ]
+    },
+    {
+     "clave": "a.i",
+     "origen": "2026",
+     "parrafos": [
+      "Primer apellido, segundo apellido y nombre(s), sin abreviaturas o, en caso de ser extranjero, los apellidos completos que correspondan y nombre (s);"
+     ]
+    },
+    {
+     "clave": "a.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Fecha de nacimiento;"
+     ]
+    },
+    {
+     "clave": "a.iii",
+     "origen": "2013",
+     "parrafos": [
+      "País de nacimiento;"
+     ]
+    },
+    {
+     "clave": "a.iv",
+     "origen": "2013",
+     "parrafos": [
+      "País de nacionalidad;"
+     ]
+    },
+    {
+     "clave": "a.v",
+     "origen": "2026",
+     "parrafos": [
+      "Actividad, ocupación, profesión, actividad o giro del negocio al que se dedique el Cliente o Usuaria, para los casos en que se establezca una Relación de negocios;"
+     ]
+    },
+    {
+     "clave": "a.vi",
+     "origen": "2014",
+     "parrafos": [
+      "Domicilio en el lugar de residencia, compuesto de los siguientes datos: nombre de la calle, avenida o vía de que se trate, debidamente especificada; número exterior y, en su caso, interior; colonia o urbanización; demarcación territorial, municipio o demarcación política similar que corresponda, en su caso; ciudad o población, entidad federativa, estado, provincia, departamento o demarcación política similar que corresponda, en su caso; código postal y país;"
+     ]
+    },
+    {
+     "clave": "a.vii",
+     "origen": "2013",
+     "parrafos": [
+      "Número(s) de teléfono en que se pueda localizar, incluida la clave de larga distancia y, en su caso, extensión, cuando cuenten con aquél;"
+     ]
+    },
+    {
+     "clave": "a.viii",
+     "origen": "2013",
+     "parrafos": [
+      "Correo electrónico, en su caso;"
+     ]
+    },
+    {
+     "clave": "a.ix",
+     "origen": "2013",
+     "parrafos": [
+      "Clave Única de Registro de Población y la clave del Registro Federal de Contribuyentes, cuando cuente con ellas, y"
+     ]
+    },
+    {
+     "clave": "a.x",
+     "origen": "2014",
+     "parrafos": [
+      "Datos de la identificación con la que se identificó, consistentes en: nombre de la identificación; autoridad que la emite, y número de la misma.",
+      "Adicionalmente, tratándose de personas que tengan su lugar de residencia en el extranjero y a la vez cuenten con domicilio en territorio nacional en donde puedan recibir correspondencia dirigida a ellas, se deberá asentar en el expediente los datos relativos a dicho domicilio, con los mismos elementos que los contemplados en el numeral vi) anterior."
+     ]
+    },
+    {
+     "clave": "b",
+     "origen": "2014",
+     "parrafos": [
+      "Incluir copia de los siguientes documentos:"
+     ]
+    },
+    {
+     "clave": "b.i",
+     "origen": "2026",
+     "parrafos": [
+      "Identificación, que deberá ser, en todo caso, un documento original oficial emitido por autoridad competente, vigente o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años, que contenga la fotografía, firma y, en su caso, domicilio del propio Cliente o Usuaria.",
+      "Para efectos de lo dispuesto por este numeral, se considerarán como documentos válidos de identificación la credencial para votar expedida por el Instituto Nacional Electoral, así como cualquier identificación vigente, excepto la cédula profesional, o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años con fotografía y firma, emitida por autoridades mexicanas federales, estatales o municipales, y las demás que, en su caso, apruebe la UIF. Asimismo, respecto de las personas físicas de nacionalidad extranjera, se considerarán como documentos válidos de identificación, además de los anteriormente referidos en este párrafo, el pasaporte o la documentación expedida por el Instituto Nacional de Migración que acredite su condición de estancia en el país;"
+     ]
+    },
+    {
+     "clave": "b.ii",
+     "origen": "2026",
+     "parrafos": [
+      "Constancia de la Clave Única de Registro de Población, expedida por la Secretaría de Gobernación o Cédula de Identificación Fiscal expedida por el SAT, cuando el Cliente o Usuaria cuente con ellas;",
+      "No será necesario presentar la constancia de la Clave Única de Registro de Población si esta aparece en otro documento o identificación oficial."
+     ]
+    },
+    {
+     "clave": "b.iii",
+     "origen": "2026",
+     "parrafos": [
+      "Comprobante que acredite el domicilio, cuando el domicilio manifestado por el Cliente o Usuaria de quien realice la Actividad Vulnerable no coincida con el de la identificación o ésta no lo contenga. En este supuesto, será necesario que quien realice la Actividad Vulnerable recabe e integre al expediente respectivo copia de un documento que acredite el domicilio del Cliente o Usuaria, que podrá ser algún recibo de pago por servicios domiciliados o estados de cuenta bancarios, todos ellos con una antigüedad no mayor a tres meses a su fecha de emisión, o el contrato de arrendamiento vigente a la fecha de presentación por el Cliente o Usuaria y registrado ante la autoridad fiscal competente, la Constancia de inscripción en el Registro Federal de Contribuyentes, así como los demás que, en su caso, apruebe la UIF;"
+     ]
+    },
+    {
+     "clave": "b.iv",
+     "origen": "2026",
+     "parrafos": [
+      "Constancia por la que se acredite que quien realice la Actividad Vulnerable solicitó a su Cliente o Usuaria, información acerca de si tiene conocimiento de la existencia del Beneficiario Controlador, la cual deberá estar firmada por el Cliente o Usuaria de manera autógrafa o bien, mediante Firma Electrónica.",
+      "En el supuesto en que la persona física manifieste que sí tiene conocimiento de la existencia del Beneficiario Controlador, quien realice la Actividad Vulnerable deberá identificarlo de conformidad a lo dispuesto en la fracción VII del artículo 12 de las presentes reglas, cuando dicho Cliente o Usuaria cuente con dicha información, y"
+     ]
+    },
+    {
+     "clave": "b.v",
+     "origen": "2013",
+     "parrafos": [
+      "Carta poder o copia certificada del documento expedido por fedatario público, según corresponda, para el caso en que la persona física actúe como apoderado de otra persona, las cuales deberán cumplir los términos establecidos en la legislación común, a fin de que se acrediten las facultades conferidas al apoderado, así como copia de una identificación oficial y comprobante de domicilio de este, que cumplan con los requisitos señalados en este Anexo respecto de dichos documentos, con independencia de los datos y documentos relativos al poderdante."
+     ]
+    }
+   ]
+  },
+  "4": {
+   "nombre": "Anexo 4 — Persona moral mexicana",
+   "numerales": [
+    {
+     "clave": "a",
+     "origen": "2013",
+     "parrafos": [
+      "Asentar los siguientes datos:"
+     ]
+    },
+    {
+     "clave": "a.i",
+     "origen": "2013",
+     "parrafos": [
+      "Denominación o razón social;"
+     ]
+    },
+    {
+     "clave": "a.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Fecha de constitución;"
+     ]
+    },
+    {
+     "clave": "a.iii",
+     "origen": "2013",
+     "parrafos": [
+      "País de nacionalidad;"
+     ]
+    },
+    {
+     "clave": "a.iv",
+     "origen": "2013",
+     "parrafos": [
+      "Actividad, giro mercantil, actividad u objeto social para los casos en que se establezca una Relación de Negocios;"
+     ]
+    },
+    {
+     "clave": "a.v",
+     "origen": "2013",
+     "parrafos": [
+      "Domicilio, compuesto de los elementos siguientes: nombre de la calle, avenida o vía de que se trate, debidamente especificada; número exterior y, en su caso, interior; colonia o urbanización; demarcación territorial, municipio o demarcación política similar que corresponda, en su caso; ciudad o población, entidad federativa, estado, provincia, departamento o demarcación política similar que corresponda, en su caso; código postal y país;"
+     ]
+    },
+    {
+     "clave": "a.vi",
+     "origen": "2013",
+     "parrafos": [
+      "Número(s) de teléfono de dicho domicilio, incluida la clave de larga distancia y, en su caso, extensión, cuando cuenten con aquél;"
+     ]
+    },
+    {
+     "clave": "a.vii",
+     "origen": "2013",
+     "parrafos": [
+      "Correo electrónico, en su caso;"
+     ]
+    },
+    {
+     "clave": "a.viii",
+     "origen": "2013",
+     "parrafos": [
+      "Clave del Registro Federal de Contribuyentes, cuando cuente con ella, y"
+     ]
+    },
+    {
+     "clave": "a.ix",
+     "origen": "2026",
+     "parrafos": [
+      "Nombre(s), primer y segundo apellidos o, en caso de ser extranjero, los apellidos completos que correspondan y nombre (s), sin abreviaturas, así como fecha de nacimiento, clave del Registro Federal de Contribuyentes o Clave Única de Registro de Población del representante, apoderados legales o personas que realicen el acto u operación a nombre de la persona moral de que se trate. Asimismo, deberán recabar datos de su identificación, consistentes en: nombre de la identificación; autoridad que la emite, y número de la misma;"
+     ]
+    },
+    {
+     "clave": "b",
+     "origen": "2013",
+     "parrafos": [
+      "Incluir copia de los siguientes documentos relativos a la persona moral:"
+     ]
+    },
+    {
+     "clave": "b.i",
+     "origen": "2013",
+     "parrafos": [
+      "Testimonio o copia certificada del instrumento público que acredite su constitución e inscripción en el registro público que corresponda, de acuerdo con la naturaleza de la persona moral, o de cualquier instrumento en el que consten los datos de su constitución y los de su inscripción en dicho registro, o bien, del documento que, de acuerdo con su naturaleza o el régimen que le resulte aplicable a la persona moral de que se trate, acredite su existencia.",
+      "En caso de que la persona moral sea de reciente constitución y, en tal virtud, no se encuentre aún inscrita en el registro público que corresponda de acuerdo con su naturaleza, quien realice la Actividad Vulnerable de que se trate deberá obtener un escrito firmado por persona legalmente facultada que acredite su personalidad en términos del instrumento público que acredite su constitución a que se refiere el inciso b) numeral iv) de este Anexo, en el que conste la obligación de llevar a cabo la inscripción respectiva y proporcionar, en su oportunidad, los datos correspondientes a quien realice la Actividad Vulnerable;"
+     ]
+    },
+    {
+     "clave": "b.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Cédula de Identificación Fiscal expedida por el SAT, en caso de contar con ésta;"
+     ]
+    },
+    {
+     "clave": "b.iii",
+     "origen": "2026",
+     "parrafos": [
+      "Comprobante que acredite el domicilio a que se refiere el numeral v), del inciso a) anterior, que podrá ser algún recibo de pago por servicios domiciliados o estados de cuenta bancarios, todos ellos con una antigüedad no mayor a tres meses a su fecha de emisión, o el contrato de arrendamiento vigente a la fecha de presentación por el Cliente o Usuaria y registrado ante la autoridad fiscal competente, la Constancia de inscripción en el Registro Federal de Contribuyentes, así como los demás que, en su caso, apruebe la UIF;"
+     ]
+    },
+    {
+     "clave": "b.iv",
+     "origen": "2026",
+     "parrafos": [
+      "Testimonio o copia certificada del instrumento que contenga los poderes del representante o apoderados legales, expedido por fedatario público, cuando no estén contenidos en el instrumento público que acredite la constitución de la persona moral de que se trate, así como la identificación de cada uno de dichos representantes, apoderados legales o personas que realicen el acto u operación a nombre de dicha persona moral, que deberá ser, en todo caso, un documento original oficial emitido por autoridad competente, vigente o que la fecha de vencimiento, al momento de su presentación no sea mayor a dos años, que contenga la fotografía, firma y, en su caso, domicilio de la referida persona.",
+      "Para efectos de lo dispuesto por este numeral, se considerarán como documentos válidos de identificación la credencial para votar expedida por el Instituto Nacional Electoral, así como cualquier identificación vigente, excepto la cédula profesional, o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años con fotografía y firma, emitida por autoridades mexicanas federales, estatales o municipales, y las demás que, en su caso, apruebe la UIF.",
+      "Asimismo, respecto de las personas físicas de nacionalidad extranjera, se considerarán como documentos válidos de identificación, además de los anteriormente referidos en este numeral, el pasaporte o la documentación expedida por el Instituto Nacional de Migración que acredite su condición de estancia en el país, y"
+     ]
+    },
+    {
+     "clave": "b.v",
+     "origen": "2026",
+     "parrafos": [
+      "Quien realice la Actividad Vulnerable deberá identificar de conformidad a lo dispuesto en la fracción VII, segundo párrafo del artículo 12 de las presentes reglas, al Beneficiario Controlador."
+     ]
+    }
+   ]
+  },
+  "4 BIS": {
+   "nombre": "Anexo 4 Bis — Persona moral mexicana de derecho público",
+   "numerales": [
+    {
+     "clave": "a",
+     "origen": "2013",
+     "parrafos": [
+      "Asentar los siguientes datos:"
+     ]
+    },
+    {
+     "clave": "a.i",
+     "origen": "2013",
+     "parrafos": [
+      "Nombre de la persona moral mexicana de derecho público que corresponda;"
+     ]
+    },
+    {
+     "clave": "a.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Fecha de creación o de constitución;"
+     ]
+    },
+    {
+     "clave": "a.iii",
+     "origen": "2013",
+     "parrafos": [
+      "Domicilio, compuesto de los elementos siguientes: nombre de la calle, avenida o vía de que se trate, debidamente especificada; número exterior y, en su caso, interior; colonia o urbanización; demarcación territorial, municipio o demarcación política similar que corresponda, en su caso; ciudad o población, entidad federativa, estado, provincia, departamento o demarcación política similar que corresponda, en su caso; código postal y país;"
+     ]
+    },
+    {
+     "clave": "a.iv",
+     "origen": "2013",
+     "parrafos": [
+      "Número(s) de teléfono de dicho domicilio, incluida la clave de larga distancia y, en su caso, extensión, cuando cuenten con aquél;"
+     ]
+    },
+    {
+     "clave": "a.v",
+     "origen": "2013",
+     "parrafos": [
+      "Correo electrónico, en su caso;"
+     ]
+    },
+    {
+     "clave": "a.vi",
+     "origen": "2013",
+     "parrafos": [
+      "Clave del Registro Federal de Contribuyentes, cuando cuente con ella, y"
+     ]
+    },
+    {
+     "clave": "a.vii",
+     "origen": "2026",
+     "parrafos": [
+      "Nombre(s), primer y segundo apellidos, sin abreviaturas, así como fecha de nacimiento, clave del Registro Federal de Contribuyentes o Clave Única de Registro de Población de los servidores públicos que realicen el acto u operación a nombre de la persona moral mexicana de derecho público de que se trate. Asimismo, deberán recabar datos de su identificación, consistentes en: nombre de la identificación; autoridad que la emite, y número de la misma;"
+     ]
+    },
+    {
+     "clave": "b",
+     "origen": "2013",
+     "parrafos": [
+      "Incluir copia de los siguientes documentos relativos a la persona moral mexicana de derecho público:"
+     ]
+    },
+    {
+     "clave": "b.i",
+     "origen": "2013",
+     "parrafos": [
+      "Documento que sirva para acreditar su legal existencia;"
+     ]
+    },
+    {
+     "clave": "b.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Cédula de Identificación Fiscal expedida por el SAT, en caso de contar con ésta;"
+     ]
+    },
+    {
+     "clave": "b.iii",
+     "origen": "2026",
+     "parrafos": [
+      "Comprobante que acredite el domicilio a que se refiere el numeral iii), del inciso a) anterior, que podrá ser algún recibo de pago por servicios domiciliados o estados de cuenta bancarios, todos ellos con una antigüedad no mayor a tres meses a su fecha de emisión, o el contrato de arrendamiento vigente a la fecha de presentación por el Cliente o Usuaria y registrado ante la autoridad fiscal competente, la Constancia de inscripción en el Registro Federal de Contribuyentes, así como los demás que, en su caso, apruebe la UIF, y"
+     ]
+    },
+    {
+     "clave": "b.iv",
+     "origen": "2026",
+     "parrafos": [
+      "Documento que sirva para comprobar las facultades de los servidores públicos que realicen el acto u operación a nombre de la persona moral mexicana de derecho público, para la cual deberá estarse a lo que dispongan las leyes, reglamentos, decretos o estatutos orgánicos que las creen y regulen su constitución y operación y, en su caso, copia certificada de su nombramiento o por instrumento público expedido por fedatario, según corresponda, así como la identificación de cada uno de los servidores públicos que realicen el acto u operación a nombre de la persona moral mexicana de derecho público, que deberá ser, en todo caso, un documento original oficial emitido por autoridad competente, vigente o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años, que contenga la fotografía, firma y, en su caso, domicilio de la referida persona. Para efectos de lo dispuesto por este numeral, se considerarán como documentos válidos de identificación la credencial para votar expedida por el Instituto Nacional Electoral, así como cualquier identificación vigente, excepto cédula profesional, o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años con fotografía y firma, emitida por autoridades mexicanas federales, estatales o municipales y, las demás que, en su caso, apruebe la UIF."
+     ]
+    }
+   ]
+  },
+  "5": {
+   "nombre": "Anexo 5 — Persona física extranjera (visitante u otra condición de estancia)",
+   "numerales": [
+    {
+     "clave": "a",
+     "origen": "2013",
+     "parrafos": [
+      "Asentar los siguientes datos:"
+     ]
+    },
+    {
+     "clave": "a.i",
+     "origen": "2014",
+     "parrafos": [
+      "Apellidos completos que correspondan y nombre(s), sin abreviaturas;"
+     ]
+    },
+    {
+     "clave": "a.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Fecha de nacimiento;"
+     ]
+    },
+    {
+     "clave": "a.iii",
+     "origen": "2013",
+     "parrafos": [
+      "País de nacimiento;"
+     ]
+    },
+    {
+     "clave": "a.iv",
+     "origen": "2013",
+     "parrafos": [
+      "País de nacionalidad;"
+     ]
+    },
+    {
+     "clave": "a.v",
+     "origen": "2026",
+     "parrafos": [
+      "Actividad, ocupación, profesión, actividad o giro del negocio al que se dedique el Cliente o Usuaria, para los casos en que se establezca una Relación de negocios;"
+     ]
+    },
+    {
+     "clave": "a.vi",
+     "origen": "2014",
+     "parrafos": [
+      "Domicilio de su lugar de residencia, compuesto de los elementos siguientes: nombre de la calle, avenida o vía de que se trate, debidamente especificada; número exterior y, en su caso, interior; colonia o urbanización; demarcación territorial, municipio o demarcación política similar que corresponda, en su caso; ciudad o población, entidad federativa, estado, provincia, departamento o demarcación política similar que corresponda, en su caso; código postal y país, y"
+     ]
+    },
+    {
+     "clave": "a.vii",
+     "origen": "2013",
+     "parrafos": [
+      "Datos del documento con el que se identificó, consistentes en: nombre de la acreditación; autoridad que la emite, y número de la misma.",
+      "Adicionalmente, tratándose de personas que tengan su lugar de residencia en el extranjero y a la vez cuenten con domicilio en territorio nacional en donde puedan recibir correspondencia dirigida a ellas, se deberá asentar en el expediente los datos relativos a dicho domicilio, con los mismos elementos que los contemplados en este Anexo."
+     ]
+    },
+    {
+     "clave": "b",
+     "origen": "2013",
+     "parrafos": [
+      "Incluir copia de los siguientes documentos relativos a la persona física:"
+     ]
+    },
+    {
+     "clave": "b.i",
+     "origen": "2026",
+     "parrafos": [
+      "Pasaporte o documento original oficial emitido por autoridad competente del país de origen, vigente o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años, que contenga la fotografía, firma y, en su caso, domicilio del referido Cliente o Usuaria, que acredite su nacionalidad;"
+     ]
+    },
+    {
+     "clave": "b.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Documento oficial expedido por el Instituto Nacional de Migración, que acredite su internación o legal estancia en el país, cuando cuente con este;"
+     ]
+    },
+    {
+     "clave": "b.iii",
+     "origen": "2026",
+     "parrafos": [
+      "Comprobante que acredite el domicilio de su lugar de residencia, cuando el domicilio manifestado por el Cliente o Usuaria a quien realice la Actividad Vulnerable no coincida con el de la identificación o ésta no lo contenga. En este supuesto, será necesario que quien realice la Actividad Vulnerable recabe e integre al expediente respectivo copia de un documento que acredite el domicilio del Cliente o Usuaria, que podrá ser algún recibo de pago por servicios domiciliados o estados de cuenta bancarios, todos ellos con una antigüedad no mayor a tres meses a su fecha de emisión, o el contrato de arrendamiento vigente a la fecha de presentación por el Cliente o Usuaria y registrado ante la autoridad fiscal competente, la Constancia de inscripción en el Registro Federal de Contribuyentes, así como los demás que, en su caso, apruebe la UIF.",
+      "Lo previsto en el párrafo anterior será aplicable cuando se realice cualquiera de las Actividades Vulnerables previstas en las fracciones II -salvo en los casos de tarjetas prepagadas e instrumentos de almacenamiento de valor monetario-, IV, V, V Bis, VIII, IX, X, XI, XII y XV del artículo 17 de la Ley;",
+      "Para la realización de las Actividades Vulnerables previstas en las fracciones I, II -salvo en los casos de tarjetas de crédito o de servicios-, III, VI, VII, XIII, XIV y XVI del artículo 17 de la Ley, quienes realicen la Actividad Vulnerable de que se trate deberán recabar e integrar al expediente respectivo una constancia firmada por el Cliente o Usuaria donde manifieste el domicilio y los elementos contemplados en el numeral vi) del inciso a) del presente Anexo;"
+     ]
+    },
+    {
+     "clave": "b.iv",
+     "origen": "2026",
+     "parrafos": [
+      "Constancia por la que se acredite que quien realice la Actividad Vulnerable solicitó a su Cliente o Usuaria información acerca de si tiene conocimiento de la existencia del Beneficiario Controlador, la cual deberá estar firmada por el Cliente o Usuaria de manera autógrafa o bien, mediante Firma Electrónica.",
+      "En el supuesto en que la persona física manifieste que sí tiene conocimiento de la existencia del Beneficiario Controlador, quien realice la Actividad Vulnerable deberá identificarlo de conformidad a lo dispuesto en la fracción VII del artículo 12 de las presentes reglas, cuando dicho Cliente o Usuaria cuente con dicha información, y"
+     ]
+    },
+    {
+     "clave": "b.v",
+     "origen": "2026",
+     "parrafos": [
+      "Carta poder o copia certificada del documento expedido por fedatario público, según corresponda, para el caso en que la persona física actúe como apoderado de otra persona, las cuales deberán cumplir los términos establecidos en la legislación común, a fin de que se acrediten las facultades conferidas al apoderado, así como copia de una identificación oficial, excepto cédula profesional, y comprobante de domicilio de este, que cumplan con los requisitos señalados en este Anexo respecto de dichos documentos, con independencia de los datos y documentos relativos al poderdante."
+     ]
+    }
+   ]
+  },
+  "6": {
+   "nombre": "Anexo 6 — Persona moral extranjera",
+   "numerales": [
+    {
+     "clave": "a",
+     "origen": "2013",
+     "parrafos": [
+      "Asentar los siguientes datos:"
+     ]
+    },
+    {
+     "clave": "a.i",
+     "origen": "2013",
+     "parrafos": [
+      "Denominación o razón social;"
+     ]
+    },
+    {
+     "clave": "a.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Fecha de constitución;"
+     ]
+    },
+    {
+     "clave": "a.iii",
+     "origen": "2013",
+     "parrafos": [
+      "País de nacionalidad;"
+     ]
+    },
+    {
+     "clave": "a.iv",
+     "origen": "2014",
+     "parrafos": [
+      "Actividad, giro mercantil, u objeto social para los casos en que se establezca una Relación de Negocios;"
+     ]
+    },
+    {
+     "clave": "a.v",
+     "origen": "2014",
+     "parrafos": [
+      "Clave del Registro Federal de Contribuyentes o, en su caso, número de identificación fiscal de su país de nacionalidad, cuando cuente con ellas;"
+     ]
+    },
+    {
+     "clave": "a.vi",
+     "origen": "2013",
+     "parrafos": [
+      "Domicilio, compuesto de los elementos siguientes: nombre de la calle, avenida o vía de que se trate, debidamente especificada; número exterior y, en su caso, interior; colonia o urbanización; demarcación territorial, municipio o demarcación política similar que corresponda, en su caso; ciudad o población, entidad federativa, estado, provincia, departamento o demarcación política similar que corresponda, en su caso; código postal y país;"
+     ]
+    },
+    {
+     "clave": "a.vii",
+     "origen": "2013",
+     "parrafos": [
+      "Número(s) de teléfono de dicho domicilio, incluida la clave de larga distancia y, en su caso, extensión, cuando cuenten con aquél;"
+     ]
+    },
+    {
+     "clave": "a.viii",
+     "origen": "2013",
+     "parrafos": [
+      "Correo electrónico, en su caso, y"
+     ]
+    },
+    {
+     "clave": "a.ix",
+     "origen": "2026",
+     "parrafos": [
+      "Nombre(s) y primer y segundo apellidos o, en caso de ser extranjero, los apellidos completos que correspondan y nombre(s), sin abreviaturas, así como fecha de nacimiento, clave del Registro Federal de Contribuyentes o Clave Única de Registro de Población del representante, apoderados legales o personas que realicen el acto u operación a nombre de la persona moral de que se trate. Asimismo, deberán recabar datos de su identificación, consistentes en: nombre de la identificación; autoridad que la emite, y número de la misma;"
+     ]
+    },
+    {
+     "clave": "b",
+     "origen": "2013",
+     "parrafos": [
+      "Incluir copia de los siguientes documentos relativos a la persona moral:"
+     ]
+    },
+    {
+     "clave": "b.i",
+     "origen": "2013",
+     "parrafos": [
+      "Documento que compruebe su constitución;"
+     ]
+    },
+    {
+     "clave": "b.ii",
+     "origen": "2026",
+     "parrafos": [
+      "Comprobante que acredite el domicilio a que se refiere el numeral vi), del inciso a) anterior, que podrá ser algún recibo de pago por servicios domiciliados o estados de cuenta bancarios, todos ellos con una antigüedad no mayor a tres meses a su fecha de emisión, o el contrato de arrendamiento vigente a la fecha de presentación por el Cliente o Usuaria y registrado ante la autoridad fiscal competente, la Constancia de inscripción en el Registro Federal de Contribuyentes, así como los demás que, en su caso, apruebe la UIF;"
+     ]
+    },
+    {
+     "clave": "b.iii",
+     "origen": "2026",
+     "parrafos": [
+      "Testimonio o copia certificada del instrumento que contenga los poderes del representante o apoderados legales, expedido por fedatario público, cuando no estén contenidos en el documento que compruebe la constitución de la persona moral de que se trate, así como la identificación de dichos representantes, apoderados legales o personas que realicen el acto u operación con dicha persona moral, que deberá ser, en todo caso, un documento original oficial emitido por autoridad competente, vigente o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años a la fecha de su presentación, que contenga la fotografía, firma y, en su caso, domicilio de la referida persona.",
+      "Para efectos de lo dispuesto por este numeral, se considerarán como documentos válidos de identificación la credencial para votar expedida por el Instituto Nacional Electoral, así como cualquier identificación vigente, excepto cédula profesional, o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años con fotografía y firma, emitida por autoridades mexicanas federales, estatales y municipales, y las demás que, en su caso, apruebe la UIF. Asimismo, respecto de las personas físicas de nacionalidad extranjera, se considerarán como documentos válidos de identificación, además de los anteriormente referidos en este párrafo, el pasaporte o la documentación expedida por el Instituto Nacional de Migración que acredite su condición de estancia en el país. En el caso de aquellos representantes o apoderados legales de nacionalidad extranjera que no cuenten con pasaporte, la identificación deberá ser, en todo caso, un documento original oficial emitido por autoridad competente del país de origen, vigente o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años a la fecha de su presentación, que contenga la fotografía, firma y, en su caso, domicilio del citado representante. Para efectos de lo anterior, se considerarán como documentos válidos de identificación, la licencia de conducir y las credenciales emitidas por autoridades federales del país de que se trate."
+     ]
+    },
+    {
+     "clave": "b.iv",
+     "origen": "2013",
+     "parrafos": [
+      "Cédula de Identificación Fiscal expedida por el SAT o en su defecto, comprobante de asignación del número de identificación fiscal, emitido por autoridad competente de su país de nacionalidad, cuando cuenten con cualquiera de éstas, y"
+     ]
+    },
+    {
+     "clave": "b.v",
+     "origen": "2026",
+     "parrafos": [
+      "Quien realice la Actividad Vulnerable deberá identificar de conformidad a lo dispuesto en la fracción VII, segundo párrafo del artículo 12 de las presentes reglas, al Beneficiario Controlador."
+     ]
+    }
+   ]
+  },
+  "6 BIS": {
+   "nombre": "Anexo 6 Bis — Embajada, consulado u organismo internacional",
+   "numerales": [
+    {
+     "clave": "a",
+     "origen": "2013",
+     "parrafos": [
+      "Asentar los siguientes datos:"
+     ]
+    },
+    {
+     "clave": "a.i",
+     "origen": "2013",
+     "parrafos": [
+      "Denominación o nombre;"
+     ]
+    },
+    {
+     "clave": "a.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Fecha de establecimiento en territorio nacional o clave del Registro Federal de Contribuyentes;"
+     ]
+    },
+    {
+     "clave": "a.iii",
+     "origen": "2013",
+     "parrafos": [
+      "Domicilio compuesto de los elementos siguientes: nombre de la calle, avenida o vía de que se trate, debidamente especificada; número exterior y, en su caso, interior; colonia o urbanización; demarcación territorial, municipio o demarcación política similar que corresponda, en su caso; ciudad o población, entidad federativa, estado, provincia, departamento o demarcación política similar que corresponda y, en su caso, código postal;"
+     ]
+    },
+    {
+     "clave": "a.iv",
+     "origen": "2013",
+     "parrafos": [
+      "Número(s) de teléfono de dicho domicilio, incluida la clave de larga distancia y, en su caso, extensión, cuando cuenten con aquél;"
+     ]
+    },
+    {
+     "clave": "a.v",
+     "origen": "2013",
+     "parrafos": [
+      "Correo electrónico, en su caso, y"
+     ]
+    },
+    {
+     "clave": "a.vi",
+     "origen": "2026",
+     "parrafos": [
+      "Nombre(s), primer y segundo apellidos, sin abreviaturas, así como fecha de nacimiento, clave del Registro Federal de Contribuyentes o Clave Única de Registro de Población del representante, apoderados legales o personas que realicen el acto u operación a nombre de la persona moral de que se trate. Asimismo, deberán recabar datos de su identificación, consistentes en: nombre de la identificación; autoridad que la emite, y número de la misma;"
+     ]
+    },
+    {
+     "clave": "b",
+     "origen": "2013",
+     "parrafos": [
+      "Incluir copia de los siguientes documentos relativos a la persona moral:"
+     ]
+    },
+    {
+     "clave": "b.i",
+     "origen": "2013",
+     "parrafos": [
+      "Documento que compruebe su constitución, representación o establecimiento en nuestro país, como puede ser el certificado de matrícula consular;"
+     ]
+    },
+    {
+     "clave": "b.ii",
+     "origen": "2026",
+     "parrafos": [
+      "Comprobante que acredite el domicilio a que se refiere el numeral iv), del inciso a) anterior, que podrá ser algún recibo de pago por servicios domiciliados o estados de cuenta bancarios, todos ellos con una antigüedad no mayor a tres meses a su fecha de emisión, o el contrato de arrendamiento vigente a la fecha de presentación por el Cliente o Usuaria y registrado ante la autoridad fiscal competente, la Constancia de inscripción en el Registro Federal de Contribuyentes, así como los demás que, en su caso, apruebe la UIF;"
+     ]
+    },
+    {
+     "clave": "b.iii",
+     "origen": "2026",
+     "parrafos": [
+      "Testimonio o copia certificada del instrumento que contenga los poderes del representante o apoderados legales, expedido por fedatario público, o documento emitido por autoridad competente que compruebe la representación de la persona física que actúa a nombre de la persona moral de que se trate, cuando no estén contenidos en el documento que compruebe la constitución, representación o establecimiento de dicha persona moral, así como la identificación de los representantes, apoderados legales o personas físicas antes mencionadas, que deberá ser, en todo caso, un documento original oficial emitido por autoridad competente, vigente o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años, que contenga la fotografía, firma y, en su caso, domicilio de la referida persona.",
+      "Para efectos de lo dispuesto por este numeral, se considerarán como documentos válidos de identificación cualquier identificación vigente, excepto cédula profesional, o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años con fotografía y firma, emitida por autoridades federales, estatales o municipales, el pasaporte o la documentación expedida por el Instituto Nacional de Migración que acredite su condición de estancia en el país y las demás que, en su caso, apruebe la UIF.",
+      "En el caso de aquellos representantes o apoderados legales que se encuentren fuera del territorio nacional y que no cuenten con pasaporte, la identificación deberá ser, en todo caso, un documento original oficial emitido por autoridad competente del país de origen, vigente o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años, que contenga la fotografía, firma y, en su caso, domicilio del citado representante."
+     ]
+    },
+    {
+     "clave": "b.iv",
+     "origen": "2013",
+     "parrafos": [
+      "Cédula de Identificación Fiscal expedida por el SAT o en su defecto, comprobante de asignación del número de identificación fiscal, emitido por autoridad competente de su país de nacionalidad, cuando cuenten con cualquiera de éstas, y"
+     ]
+    },
+    {
+     "clave": "b.v",
+     "origen": "2026",
+     "parrafos": [
+      "Derogado"
+     ]
+    }
+   ]
+  },
+  "7": {
+   "nombre": "Anexo 7 — Personas morales, dependencias y entidades del Anexo 7-A (régimen simplificado)",
+   "numerales": [
+    {
+     "clave": "a",
+     "origen": "2013",
+     "parrafos": [
+      "Asentar los siguientes datos:"
+     ]
+    },
+    {
+     "clave": "a.i",
+     "origen": "2013",
+     "parrafos": [
+      "Denominación o razón social;"
+     ]
+    },
+    {
+     "clave": "a.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Actividad u objeto social cuando se establezca una Relación de Negocios;"
+     ]
+    },
+    {
+     "clave": "a.iii",
+     "origen": "2013",
+     "parrafos": [
+      "Fecha de constitución o clave del Registro Federal de Contribuyentes;"
+     ]
+    },
+    {
+     "clave": "a.iv",
+     "origen": "2013",
+     "parrafos": [
+      "Domicilio compuesto de los elementos siguientes: nombre de la calle, avenida o vía de que se trate, debidamente especificada; número exterior y, en su caso, interior; colonia o urbanización; demarcación territorial, municipio o demarcación política similar que corresponda, en su caso; ciudad o población, entidad federativa, estado, provincia, departamento o demarcación política similar que corresponda, en su caso; código postal y país;"
+     ]
+    },
+    {
+     "clave": "a.v",
+     "origen": "2013",
+     "parrafos": [
+      "Número(s) de teléfono de dicho domicilio, incluida la clave de larga distancia y, en su caso, extensión, cuando cuenten con aquél;"
+     ]
+    },
+    {
+     "clave": "a.vi",
+     "origen": "2013",
+     "parrafos": [
+      "Correo electrónico, en su caso, y"
+     ]
+    },
+    {
+     "clave": "a.vii",
+     "origen": "2026",
+     "parrafos": [
+      "Nombre(s), primer y segundo apellidos, sin abreviaturas, así como fecha de nacimiento, clave del Registro Federal de Contribuyentes o Clave Única de Registro de Población del representante, apoderados legales o personas que realicen el acto u operación a nombre de la persona moral de que se trate. Asimismo, deberán recabar datos de su identificación, consistentes en: nombre de la identificación; autoridad que la emite, y número de la misma."
+     ]
+    },
+    {
+     "clave": "b",
+     "origen": "2014",
+     "parrafos": [
+      "Derogado.",
+      "Para el caso de Dependencias y Entidades públicas federales, estatales o municipales deberán de asentar los datos a que se refiere el inciso a) del Anexo 4 Bis de estas Reglas."
+     ]
+    }
+   ]
+  },
+  "7 BIS": {
+   "nombre": "Anexo 7 Bis — Personas morales mexicanas de derecho público del Anexo 7 Bis A",
+   "numerales": [
+    {
+     "clave": "a",
+     "origen": "2013",
+     "parrafos": [
+      "Asentar los siguientes datos:"
+     ]
+    },
+    {
+     "clave": "a.i",
+     "origen": "2013",
+     "parrafos": [
+      "Nombre de la persona moral de derecho público que corresponda;"
+     ]
+    },
+    {
+     "clave": "a.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Fecha de creación o clave del Registro Federal de Contribuyentes, y"
+     ]
+    },
+    {
+     "clave": "a.iii",
+     "origen": "2013",
+     "parrafos": [
+      "Domicilio, compuesto de los elementos siguientes: nombre de la calle, avenida o vía de que se trate, debidamente especificada; número exterior y, en su caso, interior; colonia o urbanización; demarcación territorial, municipio o demarcación política similar que corresponda, en su caso; ciudad o población, entidad federativa, estado, provincia, departamento o demarcación política similar que corresponda, en su caso, y código postal, y"
+     ]
+    },
+    {
+     "clave": "a.iv",
+     "origen": "2026",
+     "parrafos": [
+      "Nombre(s), primer y segundo apellidos, sin abreviaturas, así como fecha de nacimiento de los funcionarios o servidores públicos que realicen el acto u operación a nombre de la dependencia, entidad, oficina u organismo de que se trate."
+     ]
+    }
+   ]
+  },
+  "8": {
+   "nombre": "Anexo 8 — Fideicomisos",
+   "numerales": [
+    {
+     "clave": "a",
+     "origen": "2013",
+     "parrafos": [
+      "Asentar los siguientes datos:"
+     ]
+    },
+    {
+     "clave": "a.i",
+     "origen": "2013",
+     "parrafos": [
+      "Denominación o razón social del fiduciario;"
+     ]
+    },
+    {
+     "clave": "a.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Número, referencia o identificador del fideicomiso;"
+     ]
+    },
+    {
+     "clave": "a.iii",
+     "origen": "2013",
+     "parrafos": [
+      "Clave del Registro Federal de Contribuyentes del fideicomiso, cuando cuente con ella, y"
+     ]
+    },
+    {
+     "clave": "a.iv",
+     "origen": "2026",
+     "parrafos": [
+      "Nombre(s), primer y segundo apellidos, sin abreviaturas, así como, fecha de nacimiento, clave del Registro Federal de Contribuyentes o Clave Única de Registro de Población del apoderado legal o delegado fiduciario que, con su firma, puedan obligar al fideicomiso para efectos de la realización del acto u operación de que se trate. Asimismo, deberán recabar datos de la identificación con la que se identificó, consistentes en: nombre de la identificación; autoridad que la emite, y número de la misma;"
+     ]
+    },
+    {
+     "clave": "b",
+     "origen": "2013",
+     "parrafos": [
+      "Incluir copia de los siguientes documentos:"
+     ]
+    },
+    {
+     "clave": "b.i",
+     "origen": "2013",
+     "parrafos": [
+      "Testimonio o copia certificada del instrumento que contenga la constitución del fideicomiso;"
+     ]
+    },
+    {
+     "clave": "b.ii",
+     "origen": "2013",
+     "parrafos": [
+      "Cédula de Identificación Fiscal del fideicomiso, expedida por el SAT, en caso de contar con ésta, y"
+     ]
+    },
+    {
+     "clave": "b.iii",
+     "origen": "2026",
+     "parrafos": [
+      "Testimonio o copia certificada del instrumento que contenga los poderes del apoderado legal o delegado fiduciario, expedido por Fedatario Público, cuando no estén contenidos en el instrumento público que acredite la constitución del fideicomiso de que se trate, así como la identificación de cada uno de los referidos apoderados legales o delegados fiduciarios, que deberá ser, en todo caso, un documento original oficial emitido por autoridad competente, vigente o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años, que contenga la fotografía, firma y, en su caso, domicilio de la referida persona.",
+      "Para efectos de lo dispuesto por este numeral, se considerarán como documentos válidos de identificación la credencial para votar expedida por el Instituto Nacional Electoral, así como cualquier identificación vigente, excepto cédula profesional, o que la fecha de vencimiento, al momento de su presentación, no sea mayor a dos años con fotografía y firma, emitida por autoridades mexicanas federales, estatales o municipales, y las demás que, en su caso, apruebe la UIF. Asimismo, respecto de las personas físicas de nacionalidad extranjera, se considerarán como documentos válidos de identificación, además de los anteriormente referidos en este párrafo, el pasaporte o la documentación expedida por el Instituto Nacional de Migración que acredite su condición de estancia en el país."
+     ]
+    },
+    {
+     "clave": "b.iv",
+     "origen": "2026",
+     "parrafos": [
+      "Quien realice la Actividad Vulnerable deberá identificar de conformidad a lo dispuesto en la fracción VII, segundo párrafo del artículo 12 de las presentes reglas, al Beneficiario Controlador del fideicomiso."
+     ]
+    }
+   ]
+  },
+  "7-A": {
+   "nombre": "Anexo 7-A — Sociedades, dependencias y entidades de régimen simplificado (fr. V Art. 12) — SIN reforma 2026",
+   "lista": [
+    "Sociedades Controladoras de Grupos Financieros",
+    "Sociedades de Inversión",
+    "Sociedades de Inversión Especializadas en Fondos para el Retiro",
+    "Sociedades Operadoras de Sociedades de Inversión",
+    "Sociedades Distribuidoras de Acciones de Sociedades de Inversión",
+    "Instituciones de Crédito",
+    "Casas de Bolsa",
+    "Casas de Cambio",
+    "Administradoras de Fondos para el Retiro",
+    "Instituciones de Seguros",
+    "Sociedades Mutualistas de Seguros",
+    "Instituciones de Fianzas",
+    "Almacenes Generales de Depósito",
+    "Arrendadoras Financieras",
+    "Sociedades Cooperativas de Ahorro y Préstamo",
+    "Sociedades Financieras Populares",
+    "Sociedades Financieras Rurales",
+    "Sociedades Financieras de Objeto Limitado",
+    "Sociedades Financieras de Objeto Múltiple",
+    "Uniones de Crédito",
+    "Empresas de Factoraje Financiero",
+    "Sociedades Emisoras de Valores *",
+    "Entidades Financieras del Exterior **",
+    "Dependencias y Entidades públicas federales, estatales y municipales",
+    "Bolsas de Valores",
+    "Instituciones para el Depósito de Valores",
+    "Empresas que administren mecanismos para facilitar las transacciones con valores",
+    "Contrapartes Centrales"
+   ],
+   "notas": [
+    "* Sociedades Emisoras de Valores: cuyos valores estén inscritos en el RNV",
+    "** Entidades Financieras del Exterior: constituidas en países/territorios con medidas PLD/FT y supervisadas"
+   ]
+  },
+  "7 BIS A": {
+   "nombre": "Anexo 7 Bis A — Personas morales mexicanas de derecho público de régimen simplificado (fr. V Bis Art. 12) — SIN reforma 2026",
+   "lista": [
+    "Secretaría de Gobernación",
+    "Secretaría de Relaciones Exteriores",
+    "Secretaría de la Defensa Nacional",
+    "Secretaría de Marina",
+    "Secretaría de Hacienda y Crédito Público",
+    "Secretaría de Comunicaciones y Transportes",
+    "Secretaría de la Función Pública",
+    "Centro de Investigación y Seguridad Nacional",
+    "Instituto Nacional de Migración",
+    "Secretaría Técnica del Consejo de Coordinación para la Implementación del Sistema de Justicia",
+    "Servicio de Administración Tributaria"
+   ]
+  }
+ }
+}

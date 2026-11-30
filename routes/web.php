@@ -125,6 +125,11 @@ Route::middleware(['auth', 'password.changed'])->prefix('app')->name('atestia.')
         Route::delete('/clientes/{id}', [App\Http\Controllers\Atestia\AtestiaClienteController::class, 'destroy'])
             ->middleware('permission:atestia.expedientes.editar')
             ->name('clientes.destroy');
+        Route::get('/clientes/{id}/explicacion-grado', [App\Http\Controllers\Atestia\AtestiaMetodologiaController::class, 'explicacionGrado'])
+            ->name('clientes.explicacion-grado');
+        Route::post('/clientes/{id}/vinculos-pep', [App\Http\Controllers\Atestia\AtestiaPepController::class, 'storeVinculo'])
+            ->middleware('permission:atestia.expedientes.editar')
+            ->name('clientes.vinculos-pep.store');
     });
 
     Route::middleware(['permission:atestia.alertas.revisar'])->group(function () {
@@ -149,6 +154,19 @@ Route::middleware(['auth', 'password.changed'])->prefix('app')->name('atestia.')
         Route::post('/cumplimiento', [App\Http\Controllers\Atestia\AtestiaCumplimientoController::class, 'store'])->name('cumplimiento.store');
         Route::get('/parametros', [App\Http\Controllers\Atestia\AtestiaParametroController::class, 'index'])->name('parametros.index');
         Route::put('/parametros/{id}', [App\Http\Controllers\Atestia\AtestiaParametroController::class, 'update'])->name('parametros.update');
+
+        // Metodología V2 (CC-03)
+        Route::get('/metodologia', [App\Http\Controllers\Atestia\AtestiaMetodologiaController::class, 'index'])->name('metodologia.index');
+        Route::post('/metodologia/version', [App\Http\Controllers\Atestia\AtestiaMetodologiaController::class, 'createVersion'])->name('metodologia.version');
+        Route::put('/metodologia/indicador/{id}', [App\Http\Controllers\Atestia\AtestiaMetodologiaController::class, 'updateIndicador'])->name('metodologia.indicador.update');
+        Route::post('/metodologia/{id}/publish', [App\Http\Controllers\Atestia\AtestiaMetodologiaController::class, 'publish'])->name('metodologia.publish');
+
+        // Hallazgos y Acciones Correctivas M11 (CC-01)
+        Route::get('/hallazgos', [App\Http\Controllers\Atestia\AtestiaHallazgoController::class, 'index'])->name('hallazgos.index');
+        Route::post('/hallazgos', [App\Http\Controllers\Atestia\AtestiaHallazgoController::class, 'store'])->name('hallazgos.store');
+        Route::post('/hallazgos/{id}/acciones', [App\Http\Controllers\Atestia\AtestiaHallazgoController::class, 'storeAccion'])->name('hallazgos.acciones.store');
+        Route::post('/acciones/{id}/cerrar', [App\Http\Controllers\Atestia\AtestiaHallazgoController::class, 'cerrarAccion'])->name('acciones.cerrar');
+        Route::post('/acciones/{id}/reprogramar', [App\Http\Controllers\Atestia\AtestiaHallazgoController::class, 'reprogramarAccion'])->name('acciones.reprogramar');
     });
 
     Route::middleware(['permission:atestia.usuarios.gestionar'])->group(function () {

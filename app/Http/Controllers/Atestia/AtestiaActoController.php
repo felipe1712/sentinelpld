@@ -10,9 +10,11 @@ use App\Models\AtestiaCliente;
 use App\Models\AtestiaNotaria;
 use App\Models\AtestiaPago;
 use App\Services\Atestia\ActoThresholdAndAccumulationService;
+use App\Services\Atestia\AtestiaAlertEngineService;
 use App\Services\Atestia\AvisoCalendarService;
 use App\Services\Atestia\CashMonitorService;
 use App\Services\Atestia\FepXmlGeneratorService;
+use App\Services\Atestia\M10VerificacionService;
 use Illuminate\Http\Request;
 
 class AtestiaActoController extends Controller
@@ -129,6 +131,9 @@ class AtestiaActoController extends Controller
 
         $eval = $thresholdSvc->evaluateActo($acto);
 
+        app(AtestiaAlertEngineService::class)->evaluateActoAlerts($acto, $cliente);
+        app(M10VerificacionService::class)->checkLocalUifList($cliente, $acto);
+
         if ($esFormatoFep) {
             $xmlSvc->generateAndSave($acto);
         }
@@ -207,12 +212,39 @@ class AtestiaActoController extends Controller
         ]);
     }
 
-    public function confirm(string $id)
+    public function confirm(Request $request, string $id)
     {
-        $acto = AtestiaActo::findOrFail($id);
+        $acto = AtestiaActo::with('partes.cliente')->findOrFail($id);
 
         if ($acto->estado === 'bloqueado_efectivo') {
             return back()->with('error', 'No se puede confirmar un acto bloqueado por intento de pago en efectivo (Art. 32).');
+        }
+
+        if ($request->input('accion') === 'abstencion') {
+            $request->validate([
+                'abstencion_motivo' => 'required|string|min:5|max:500',
+            ]);
+            $acto->update([
+                'estado'            => 'abstencion',
+                'abstencion_motivo' => $request->input('abstencion_motivo'),
+                'fecha_cierre'      => now(),
+            ]);
+
+            return redirect()->route('atestia.actos.index')
+                ->with('warning', "Acto {$acto->instrumento_no} cerrado en ABSTENCIÓN (Ley Art. 21).");
+        }
+
+        $incompletos = $acto->partes->filter(fn ($p) => $p->cliente && ! $p->cliente->expediente_completo);
+        if ($incompletos->isNotEmpty()) {
+            $excepcionMotivo = trim((string) $request->input('excepcion_motivo', ''));
+            $puedeFirmar = auth()->user()?->hasAnyRole(['super_admin', 'notario', 'representante_encargado', 'administrador']);
+            if ($excepcionMotivo === '' || ! $puedeFirmar) {
+                return back()->withErrors([
+                    'expediente' => 'No se puede cerrar el acto con expediente incompleto sin excepción firmada del notario o registro de abstención (Ley Art. 21).',
+                ]);
+            }
+            $acto->excepcion_firmada_por = auth()->id();
+            $acto->excepcion_motivo = $excepcionMotivo;
         }
 
         $tieneAviso = \App\Models\AtestiaAviso::where('tenant_id', $acto->tenant_id)
@@ -220,7 +252,9 @@ class AtestiaActoController extends Controller
             ->contains(fn ($a) => in_array($acto->id, (array) $a->acto_ids, true));
 
         $nuevoEstado = $tieneAviso ? 'avisado' : 'confirmado';
-        $acto->update(['estado' => $nuevoEstado]);
+        $acto->estado = $nuevoEstado;
+        $acto->fecha_cierre = now();
+        $acto->save();
 
         return redirect()->route('atestia.actos.index')
             ->with('success', "Acto {$acto->instrumento_no} actualizado a estado: {$nuevoEstado}.");
@@ -231,22 +265,27 @@ class AtestiaActoController extends Controller
         $acto = AtestiaActo::findOrFail($id);
 
         $data = $request->validate([
-            'forma'           => 'required|in:efectivo,transferencia,cheque_caja,cheque,especie,otro',
-            'monto'           => 'required|numeric|min:0.01',
-            'fecha'           => 'required|date',
-            'comprobante_ref' => 'nullable|string|max:255',
+            'forma'                => 'required|in:efectivo,transferencia,cheque_caja,cheque,especie,otro',
+            'monto'                => 'required|numeric|min:0.01',
+            'fecha'                => 'required|date',
+            'comprobante_ref'      => 'nullable|string|max:255',
+            'tercero_no_vinculado' => 'nullable|boolean',
+            'tercero_nombre'       => 'nullable|string|max:255',
         ]);
 
         $pago = AtestiaPago::create([
-            'tenant_id'       => $acto->tenant_id,
-            'acto_id'         => $acto->id,
-            'forma'           => $data['forma'],
-            'monto'           => $data['monto'],
-            'fecha'           => $data['fecha'],
-            'comprobante_ref' => $data['comprobante_ref'] ?? null,
+            'tenant_id'            => $acto->tenant_id,
+            'acto_id'              => $acto->id,
+            'forma'                => $data['forma'],
+            'monto'                => $data['monto'],
+            'fecha'                => $data['fecha'],
+            'comprobante_ref'      => $data['comprobante_ref'] ?? null,
+            'tercero_no_vinculado' => ! empty($data['tercero_no_vinculado']),
+            'tercero_nombre'       => $data['tercero_nombre'] ?? null,
         ]);
 
         $res = $cashSvc->validatePago($acto, $pago);
+        app(AtestiaAlertEngineService::class)->evaluatePagoAlerts($acto, $pago);
 
         if ($res['bloqueado_art32']) {
             return redirect()->route('atestia.actos.index')

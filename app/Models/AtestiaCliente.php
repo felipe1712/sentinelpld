@@ -15,9 +15,12 @@ class AtestiaCliente extends Model
 
     protected $fillable = [
         'tenant_id', 'notaria_id', 'tipo', 'nombre_razon_social',
-        'rfc_cifrado', 'rfc_bindex', 'curp_cifrado', 'datos_json',
-        'esquema_anexo_ver', 'version', 'vigente_desde', 'vigente_hasta',
-        'comprobante_domicilio_fecha', 'expediente_completo', 'created_by',
+        'rfc_cifrado', 'rfc_bindex', 'curp_cifrado',
+        'tipo_identificacion', 'identificacion_numero', 'datos_json',
+        'esquema_anexo_ver', 'esquema_anexo_codigo', 'version',
+        'vigente_desde', 'vigente_hasta', 'comprobante_domicilio_fecha',
+        'expediente_completo', 'bc_firma_metodo', 'bc_firma_fecha',
+        'relacion_negocios', 'revision_anual_vence_en', 'created_by',
     ];
 
     protected $casts = [
@@ -26,6 +29,9 @@ class AtestiaCliente extends Model
         'vigente_hasta'               => 'datetime',
         'comprobante_domicilio_fecha' => 'date',
         'expediente_completo'         => 'boolean',
+        'bc_firma_fecha'              => 'date',
+        'relacion_negocios'           => 'boolean',
+        'revision_anual_vence_en'     => 'date',
     ];
 
     public function personasRelacionadas(): HasMany
@@ -41,5 +47,10 @@ class AtestiaCliente extends Model
     public function ultimoGradoRiesgo()
     {
         return $this->hasOne(AtestiaGradoRiesgo::class, 'cliente_id')->latestOfMany('calculado_en');
+    }
+
+    public function vinculosPep(): HasMany
+    {
+        return $this->hasMany(AtestiaVinculoPep::class, 'cliente_id');
     }
 }

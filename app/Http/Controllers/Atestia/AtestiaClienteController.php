@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Atestia;
 
 use App\Http\Controllers\Controller;
 use App\Models\AtestiaCliente;
+use App\Models\AtestiaEsquemaAnexo;
 use App\Models\AtestiaNotaria;
 use App\Models\AtestiaPersonaRelacionada;
 use App\Services\Atestia\AtestiaEbrScoringService;
 use App\Services\Pld\PldCryptoService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -15,6 +17,10 @@ class AtestiaClienteController extends Controller
 {
     private const RFC_REGEX = '/^([A-ZÑ&]{3,4})(\d{6})([A-Z\d]{3})$/';
     private const CURP_REGEX = '/^[A-Z][AEIOUX][A-Z]{2}\d{6}[HM][A-Z]{5}[A-Z\d]\d$/';
+    private const NOMBRES_FICTICIOS_EXACT = ['XXXX', 'N/A', 'NA', 'S/N', 'RESERVADO'];
+    private const NOMBRES_FICTICIOS_SUBSTR = [
+        'CONFIDENCIAL', 'SIN NOMBRE', 'ANONIMO', 'ANÓNIMO', 'FICTICIO', 'NO PROPORCIONADO',
+    ];
 
     public function index()
     {
@@ -23,7 +29,12 @@ class AtestiaClienteController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('atestia.clientes.index', compact('clientes'));
+        $esquemas = AtestiaEsquemaAnexo::where('activo', true)
+            ->whereNull('vigente_hasta')
+            ->orderBy('codigo')
+            ->get();
+
+        return view('atestia.clientes.index', compact('clientes', 'esquemas'));
     }
 
     public function store(Request $request, PldCryptoService $crypto, AtestiaEbrScoringService $ebr)
@@ -39,21 +50,38 @@ class AtestiaClienteController extends Controller
         $requiereBc = in_array($data['tipo'], ['PM', 'FID'], true);
         $expedienteCompleto = $requiereBc ? ($bcNombre !== '') : ($rfc !== '' || $curp !== '');
 
+        $esquemaCodigo = $data['esquema_anexo_codigo'] ?? match ($data['tipo']) {
+            'PF'   => '3',
+            'PM'   => '4',
+            'FID'  => '2 BIS',
+            default => '2 TER',
+        };
+        $relacionNegocios = ! empty($data['relacion_negocios']);
+
         $cliente = AtestiaCliente::create([
-            'tenant_id'           => $notaria->tenant_id,
-            'notaria_id'          => $notaria->id,
-            'tipo'                => $data['tipo'],
-            'nombre_razon_social' => $data['nombre_razon_social'],
-            'rfc_cifrado'         => $rfc !== '' ? $crypto->encrypt($rfc) : null,
-            'rfc_bindex'          => $rfc !== '' ? $crypto->blindIndex($rfc) : null,
-            'curp_cifrado'        => $curp !== '' ? $crypto->encrypt($curp) : null,
-            'datos_json'          => [
+            'tenant_id'                   => $notaria->tenant_id,
+            'notaria_id'                  => $notaria->id,
+            'tipo'                        => $data['tipo'],
+            'nombre_razon_social'         => $data['nombre_razon_social'],
+            'rfc_cifrado'                 => $rfc !== '' ? $crypto->encrypt($rfc) : null,
+            'rfc_bindex'                  => $rfc !== '' ? $crypto->blindIndex($rfc) : null,
+            'curp_cifrado'                => $curp !== '' ? $crypto->encrypt($curp) : null,
+            'tipo_identificacion'         => $data['tipo_identificacion'] ?? null,
+            'identificacion_numero'       => $data['identificacion_numero'] ?? null,
+            'esquema_anexo_ver'           => '2026-11-30',
+            'esquema_anexo_codigo'        => $esquemaCodigo,
+            'comprobante_domicilio_fecha' => $data['comprobante_domicilio_fecha'] ?? null,
+            'datos_json'                  => [
                 'bc_declaracion_inexistente' => $bcDeclaracion,
                 'no_residente'               => ! empty($data['no_residente']),
                 'actividad_riesgo'           => $data['actividad_riesgo'] ?? 'bajo',
             ],
-            'expediente_completo' => $expedienteCompleto,
-            'created_by'          => auth()->id(),
+            'expediente_completo'         => $expedienteCompleto,
+            'bc_firma_metodo'             => $data['bc_firma_metodo'] ?? null,
+            'bc_firma_fecha'              => $data['bc_firma_fecha'] ?? null,
+            'relacion_negocios'           => $relacionNegocios,
+            'revision_anual_vence_en'     => $relacionNegocios ? now()->addYear()->toDateString() : null,
+            'created_by'                  => auth()->id(),
         ]);
 
         if ($bcNombre !== '') {
@@ -62,7 +90,7 @@ class AtestiaClienteController extends Controller
                 'cliente_id'      => $cliente->id,
                 'rol'             => 'BC',
                 'nombre_completo' => $bcNombre,
-                'criterio_bc'     => '25_por_ciento',
+                'criterio_bc'     => $data['criterio_bc'] ?? '25_por_ciento',
             ]);
         }
 
@@ -174,16 +202,24 @@ class AtestiaClienteController extends Controller
     protected function validateCliente(Request $request): array
     {
         $data = $request->validate([
-            'tipo'                       => 'required|in:PF,PM,FID,OTRA',
-            'nombre_razon_social'        => 'required|string|max:255',
-            'rfc'                        => 'nullable|string|max:13',
-            'curp'                       => 'nullable|string|max:18',
-            'bc_nombre'                  => 'nullable|string|max:255',
-            'bc_declaracion_inexistente' => 'nullable|boolean',
-            'es_pep_extranjera'          => 'nullable|boolean',
-            'es_pep_nacional'            => 'nullable|boolean',
-            'no_residente'               => 'nullable|boolean',
-            'actividad_riesgo'           => 'nullable|in:bajo,medio,alto',
+            'tipo'                        => 'required|in:PF,PM,FID,OTRA',
+            'esquema_anexo_codigo'        => 'nullable|string|max:16',
+            'nombre_razon_social'         => 'required|string|max:255',
+            'rfc'                         => 'nullable|string|max:13',
+            'curp'                        => 'nullable|string|max:18',
+            'tipo_identificacion'         => 'nullable|string|max:64',
+            'identificacion_numero'       => 'nullable|string|max:64',
+            'comprobante_domicilio_fecha' => 'nullable|date',
+            'bc_nombre'                   => 'nullable|string|max:255',
+            'criterio_bc'                 => 'nullable|in:25_por_ciento,control_otros_medios,alta_direccion,cadena_fideicomiso,excepcion_23q2',
+            'bc_firma_metodo'             => 'nullable|in:autografa,efirma',
+            'bc_firma_fecha'              => 'nullable|date',
+            'bc_declaracion_inexistente'  => 'nullable|boolean',
+            'relacion_negocios'           => 'nullable|boolean',
+            'es_pep_extranjera'           => 'nullable|boolean',
+            'es_pep_nacional'             => 'nullable|boolean',
+            'no_residente'                => 'nullable|boolean',
+            'actividad_riesgo'            => 'nullable|in:bajo,medio,alto',
         ], [
             'tipo.required'                => 'Selecciona el tipo de persona.',
             'nombre_razon_social.required' => 'El nombre o razón social es obligatorio.',
@@ -191,7 +227,34 @@ class AtestiaClienteController extends Controller
 
         $rfc = strtoupper(trim((string) ($data['rfc'] ?? '')));
         $curp = strtoupper(trim((string) ($data['curp'] ?? '')));
+        $nombreUpper = strtoupper(trim((string) $data['nombre_razon_social']));
         $errors = [];
+
+        // Art. 23: Rechazar nombres ficticios o confidenciales
+        if (in_array($nombreUpper, self::NOMBRES_FICTICIOS_EXACT, true)) {
+            $errors['nombre_razon_social'] = 'El sistema rechaza nombres ficticios o confidenciales (Reglas Art. 23).';
+        } else {
+            foreach (self::NOMBRES_FICTICIOS_SUBSTR as $prohibido) {
+                if (str_contains($nombreUpper, $prohibido)) {
+                    $errors['nombre_razon_social'] = 'El sistema rechaza nombres ficticios o confidenciales (Reglas Art. 23).';
+                    break;
+                }
+            }
+        }
+
+        // Anexos 3, 4, 4 Bis, 5, 6, 6 Bis, 8: Cédula profesional NO es identificación válida
+        $tipoId = strtolower(trim((string) ($data['tipo_identificacion'] ?? '')));
+        if ($tipoId !== '' && str_contains($tipoId, 'cedula')) {
+            $errors['tipo_identificacion'] = 'La cédula profesional NO es una identificación oficial válida conforme al Acuerdo 115/2026 (Anexos 3 a 8).';
+        }
+
+        // Comprobante de domicilio con antigüedad <= 3 meses
+        if (! empty($data['comprobante_domicilio_fecha'])) {
+            $fechaComp = Carbon::parse($data['comprobante_domicilio_fecha']);
+            if ($fechaComp->lt(now()->subMonths(3)->startOfDay())) {
+                $errors['comprobante_domicilio_fecha'] = 'El comprobante de domicilio no puede tener una antigüedad mayor a 3 meses.';
+            }
+        }
 
         if ($rfc !== '' && ! preg_match(self::RFC_REGEX, $rfc)) {
             $errors['rfc'] = 'El RFC no tiene formato válido (12 caracteres para Persona Moral o 13 para Persona Física).';

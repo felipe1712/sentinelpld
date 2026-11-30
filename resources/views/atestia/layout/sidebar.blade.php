@@ -121,6 +121,18 @@
 
                 @can('atestia.parametros.editar')
                     <li class="no-sub">
+                        <a href="{{ route('atestia.metodologia.index') }}">
+                            <i class="ti ti-list-check"></i>
+                            Metodología EBR
+                        </a>
+                    </li>
+                    <li class="no-sub">
+                        <a href="{{ route('atestia.hallazgos.index') }}">
+                            <i class="ti ti-clipboard-check"></i>
+                            Hallazgos M11
+                        </a>
+                    </li>
+                    <li class="no-sub">
                         <a href="{{ route('atestia.cumplimiento.index') }}">
                             <i class="ti ti-certificate"></i>
                             Cumplimiento Interno

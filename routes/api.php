@@ -30,4 +30,13 @@ Route::middleware(['tenant.apikey'])->group(function () {
     Route::post('/expedientes/verificar',     [PldModuleApiController::class, 'verifyExpediente']);
     Route::post('/webhooks',                  [PldModuleApiController::class, 'configureWebhook']);
     Route::get('/eventos',                    [PldModuleApiController::class, 'listEventos']);
+
+    // API REST Pro Sentinel PLD V2
+    Route::prefix('v2')->group(function () {
+        Route::post('/clientes', [\App\Http\Controllers\Api\AtestiaV2ApiController::class, 'storeCliente']);
+        Route::post('/actos',    [\App\Http\Controllers\Api\AtestiaV2ApiController::class, 'storeActo']);
+        Route::post('/pagos',    [\App\Http\Controllers\Api\AtestiaV2ApiController::class, 'storePago']);
+        Route::get('/alertas',   [\App\Http\Controllers\Api\AtestiaV2ApiController::class, 'listAlertas']);
+        Route::get('/avisos',    [\App\Http\Controllers\Api\AtestiaV2ApiController::class, 'listAvisos']);
+    });
 });
