@@ -156,6 +156,7 @@ Route::middleware(['auth', 'password.changed'])->prefix('app')->name('atestia.')
         Route::post('/usuarios', [App\Http\Controllers\Atestia\AtestiaUsuarioController::class, 'store'])->name('usuarios.store');
         Route::patch('/usuarios/{id}/toggle', [App\Http\Controllers\Atestia\AtestiaUsuarioController::class, 'toggle'])->name('usuarios.toggle');
         Route::patch('/usuarios/{id}/mfa', [App\Http\Controllers\Atestia\AtestiaUsuarioController::class, 'toggleMfa'])->name('usuarios.mfa');
+        Route::patch('/usuarios/{id}/permissions', [App\Http\Controllers\Atestia\AtestiaUsuarioController::class, 'updatePermissions'])->name('usuarios.permissions');
         Route::patch('/usuarios/{id}/password', [App\Http\Controllers\Atestia\AtestiaUsuarioController::class, 'updatePassword'])->name('usuarios.password');
         Route::delete('/usuarios/{id}', [App\Http\Controllers\Atestia\AtestiaUsuarioController::class, 'destroy'])->name('usuarios.destroy');
     });

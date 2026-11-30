@@ -8,23 +8,111 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class AtestiaUsuarioController extends Controller
 {
+    public static function permisosCatalogo(): array
+    {
+        return [
+            'atestia.expedientes.ver' => [
+                'grupo' => 'Operación',
+                'label' => 'Ver Expediente Único',
+                'desc'  => 'Consultar clientes, beneficiarios controladores y grado de riesgo EBR.',
+            ],
+            'atestia.expedientes.editar' => [
+                'grupo' => 'Operación',
+                'label' => 'Crear y Editar Expedientes',
+                'desc'  => 'Dar de alta clientes, versionar expedientes y registrar bajas.',
+            ],
+            'atestia.actos.registrar' => [
+                'grupo' => 'Operación',
+                'label' => 'Registrar Actos e Instrumentos',
+                'desc'  => 'Capturar actos, formatos UIF y descargar XML fep.xsd.',
+            ],
+            'atestia.pagos.registrar' => [
+                'grupo' => 'Operación',
+                'label' => 'Registrar Pagos (Art. 32/33)',
+                'desc'  => 'Capturar formas de pago y ejecutar monitoreo de efectivo.',
+            ],
+            'atestia.alertas.revisar' => [
+                'grupo' => 'Monitoreo',
+                'label' => 'Revisar y Cerrar Alertas',
+                'desc'  => 'Atender alertas A01–A18 y registrar análisis escrito.',
+            ],
+            'atestia.avisos.ver' => [
+                'grupo' => 'Monitoreo',
+                'label' => 'Ver Calendario de Avisos',
+                'desc'  => 'Consultar avisos mensuales / 24h (Art. 63 fr. II).',
+            ],
+            'atestia.avisos.presentar' => [
+                'grupo' => 'Monitoreo',
+                'label' => 'Registrar Acuses de Avisos',
+                'desc'  => 'Capturar folio y acuse cifrado SAT/UIF.',
+            ],
+            'atestia.acuses.ver' => [
+                'grupo' => 'Monitoreo',
+                'label' => 'Ver Acuses Presentados',
+                'desc'  => 'Consultar acuses cifrados de avisos presentados.',
+            ],
+            'atestia.auditoria.exportar' => [
+                'grupo' => 'Gobierno',
+                'label' => 'Auditoría y EBR Institucional',
+                'desc'  => 'Consultar insumos solo lectura y exportar paquete JSON.',
+            ],
+            'atestia.parametros.editar' => [
+                'grupo' => 'Gobierno',
+                'label' => 'Cumplimiento Interno y Parámetros',
+                'desc'  => 'Registrar evidencias F-07/F-08/F-10 y editar parámetros.',
+            ],
+            'atestia.usuarios.gestionar' => [
+                'grupo' => 'Configuración',
+                'label' => 'Gestionar Usuarios',
+                'desc'  => 'Crear usuarios, asignar permisos, MFA y contraseñas.',
+            ],
+        ];
+    }
+
+    public static function roleDefaultPermissions(): array
+    {
+        $allNotaria = array_keys(self::permisosCatalogo());
+
+        return [
+            'administrador' => $allNotaria,
+            'operador'      => [
+                'atestia.expedientes.ver',
+                'atestia.expedientes.editar',
+                'atestia.actos.registrar',
+                'atestia.pagos.registrar',
+            ],
+            'auditor_ro'    => [
+                'atestia.expedientes.ver',
+                'atestia.auditoria.exportar',
+            ],
+            'super_admin'   => $allNotaria,
+        ];
+    }
+
     public function index()
     {
         $authUser = auth()->user();
         $isSuper = $authUser->hasRole('super_admin');
 
-        $query = User::with(['roles', 'tenant'])->latest();
+        $query = User::with(['roles', 'permissions', 'tenant'])->latest();
         if (! $isSuper) {
             $query->where('tenant_id', $authUser->tenant_id);
         }
 
         $usuarios = $query->paginate(20);
         $tenants = $isSuper ? Tenant::orderBy('name')->get() : collect();
+        $permisosCatalogo = self::permisosCatalogo();
+        $roleDefaults = self::roleDefaultPermissions();
 
-        return view('atestia.usuarios.index', compact('usuarios', 'tenants', 'isSuper'));
+        return view('atestia.usuarios.index', compact(
+            'usuarios', 'tenants', 'isSuper', 'permisosCatalogo', 'roleDefaults'
+        ));
     }
 
     public function store(Request $request)
@@ -36,12 +124,16 @@ class AtestiaUsuarioController extends Controller
             ? 'super_admin,administrador,operador,auditor_ro'
             : 'administrador,operador,auditor_ro';
 
+        $allowedPerms = array_keys(self::permisosCatalogo());
+
         $data = $request->validate([
-            'name'      => 'required|string|max:255',
-            'email'     => 'required|email|unique:users,email',
-            'password'  => ['required', 'string', Password::min(12)->mixedCase()->numbers()->symbols()],
-            'role'      => "required|in:{$allowedRoles}",
-            'tenant_id' => $isSuper ? 'nullable|exists:tenants,id' : 'nullable',
+            'name'          => 'required|string|max:255',
+            'email'         => 'required|email|unique:users,email',
+            'password'      => ['required', 'string', Password::min(12)->mixedCase()->numbers()->symbols()],
+            'role'          => "required|in:{$allowedRoles}",
+            'tenant_id'     => $isSuper ? 'nullable|exists:tenants,id' : 'nullable',
+            'permissions'   => 'nullable|array',
+            'permissions.*' => 'string|in:' . implode(',', $allowedPerms),
         ], [
             'password.min' => 'La contraseña debe tener al menos 12 caracteres, incluyendo mayúsculas, minúsculas, números y símbolos.',
         ]);
@@ -65,10 +157,69 @@ class AtestiaUsuarioController extends Controller
             'mfa_enabled'          => $request->boolean('mfa_enabled', false),
         ]);
 
-        $user->assignRole($data['role']);
+        $this->applyRoleAndPermissions($user, $data['role'], $request->has('permissions') ? ($data['permissions'] ?? []) : null);
 
         return redirect()->route('atestia.usuarios.index')
-            ->with('success', "Usuario {$user->email} creado con perfil {$data['role']}. Se exigirá cambio de contraseña en su primer inicio.");
+            ->with('success', "Usuario {$user->email} creado correctamente. Se exigirá cambio de contraseña en su primer inicio.");
+    }
+
+    public function updatePermissions(Request $request, int $id)
+    {
+        $authUser = auth()->user();
+        $target = $this->authorizeTarget($authUser, $id);
+
+        if ($target->hasRole('super_admin')) {
+            return back()->with('error', 'No se pueden modificar los permisos de un Superadministrador.');
+        }
+
+        $allowedPerms = array_keys(self::permisosCatalogo());
+        $data = $request->validate([
+            'permissions'   => 'nullable|array',
+            'permissions.*' => 'string|in:' . implode(',', $allowedPerms),
+        ]);
+
+        $selected = array_values(array_unique((array) ($data['permissions'] ?? [])));
+
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+        foreach ($selected as $permName) {
+            Permission::firstOrCreate(['name' => $permName, 'guard_name' => 'web']);
+        }
+
+        $role = Role::firstOrCreate(['name' => 'personalizado', 'guard_name' => 'web']);
+        $target->syncRoles([$role]);
+        $target->syncPermissions($selected);
+
+        return redirect()->route('atestia.usuarios.index')
+            ->with('success', "Permisos actualizados para {$target->email} (" . count($selected) . " activos).");
+    }
+
+    protected function applyRoleAndPermissions(User $user, string $baseRole, ?array $selectedPerms): void
+    {
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+
+        if ($selectedPerms === null || $baseRole === 'super_admin') {
+            $user->assignRole($baseRole);
+            return;
+        }
+
+        $selected = array_values(array_unique($selectedPerms));
+        sort($selected);
+
+        $defaults = self::roleDefaultPermissions()[$baseRole] ?? [];
+        sort($defaults);
+
+        if ($selected === $defaults) {
+            $user->assignRole($baseRole);
+            return;
+        }
+
+        foreach ($selected as $permName) {
+            Permission::firstOrCreate(['name' => $permName, 'guard_name' => 'web']);
+        }
+
+        $customRole = Role::firstOrCreate(['name' => 'personalizado', 'guard_name' => 'web']);
+        $user->syncRoles([$customRole]);
+        $user->syncPermissions($selected);
     }
 
     public function toggle(int $id)

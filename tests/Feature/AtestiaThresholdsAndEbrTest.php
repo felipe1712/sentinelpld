@@ -222,4 +222,38 @@ class AtestiaThresholdsAndEbrTest extends TestCase
 
         $this->assertFalse((bool) $user->fresh()->mfa_enabled);
     }
+
+    public function test_custom_permissions_toggles_on_user_creation_and_update(): void
+    {
+        $this->actingAs($this->notario)
+            ->post('/app/usuarios', [
+                'name'        => 'Usuario Custom',
+                'email'       => 'custom@notaria.mx',
+                'password'    => 'StrongPass123!',
+                'role'        => 'operador',
+                'permissions' => ['atestia.expedientes.ver', 'atestia.alertas.revisar'],
+            ])
+            ->assertRedirect('/app/usuarios');
+
+        $customUser = User::where('email', 'custom@notaria.mx')->firstOrFail();
+        $customUser->update(['must_change_password' => false]);
+
+        $this->assertTrue($customUser->can('atestia.expedientes.ver'));
+        $this->assertTrue($customUser->can('atestia.alertas.revisar'));
+        $this->assertFalse($customUser->can('atestia.actos.registrar'));
+        $this->assertFalse($customUser->can('atestia.avisos.ver'));
+
+        $this->actingAs($customUser)->get('/app/alertas')->assertOk();
+        $this->actingAs($customUser)->get('/app/actos')->assertStatus(403);
+
+        $this->actingAs($this->notario)
+            ->patch("/app/usuarios/{$customUser->id}/permissions", [
+                'permissions' => ['atestia.actos.registrar'],
+            ])
+            ->assertRedirect('/app/usuarios');
+
+        $customUser->refresh();
+        $this->assertTrue($customUser->can('atestia.actos.registrar'));
+        $this->assertFalse($customUser->can('atestia.alertas.revisar'));
+    }
 }
