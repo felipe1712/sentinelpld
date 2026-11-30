@@ -9,8 +9,26 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-lg-4">
+    @php
+        $openListClientes = ! $errors->any() && (request()->has('page') || session('success') || session('error'));
+    @endphp
+
+    <ul class="nav nav-tabs mb-3" id="clientesTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{ ! $openListClientes ? 'active' : '' }}" id="nuevo-cliente-tab" data-bs-toggle="tab" data-bs-target="#tab-nuevo-cliente" type="button" role="tab">
+                <i class="ti ti-user-plus me-1"></i> Nuevo Expediente
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{ $openListClientes ? 'active' : '' }}" id="listado-clientes-tab" data-bs-toggle="tab" data-bs-target="#tab-listado-clientes" type="button" role="tab">
+                <i class="ti ti-users me-1"></i> Expedientes Vigentes
+                <span class="badge bg-secondary ms-1">{{ $clientes->total() }}</span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="clientesTabsContent">
+        <div class="tab-pane fade {{ ! $openListClientes ? 'show active' : '' }}" id="tab-nuevo-cliente" role="tabpanel">
             <div class="card">
                 <div class="card-header"><h5 class="mb-0">Nuevo Expediente</h5></div>
                 <div class="card-body">
@@ -69,7 +87,7 @@
             </div>
         </div>
 
-        <div class="col-lg-8">
+        <div class="tab-pane fade {{ $openListClientes ? 'show active' : '' }}" id="tab-listado-clientes" role="tabpanel">
             <div class="card">
                 <div class="card-header"><h5 class="mb-0">Expedientes Vigentes</h5></div>
                 <div class="card-body table-responsive">

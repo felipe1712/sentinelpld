@@ -9,8 +9,26 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-lg-5">
+    @php
+        $openListActos = ! $errors->any() && (request()->has('page') || session('success') || session('error'));
+    @endphp
+
+    <ul class="nav nav-tabs mb-3" id="actosTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{ ! $openListActos ? 'active' : '' }}" id="nuevo-acto-tab" data-bs-toggle="tab" data-bs-target="#tab-nuevo-acto" type="button" role="tab">
+                <i class="ti ti-plus me-1"></i> Registrar Nuevo Acto
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{ $openListActos ? 'active' : '' }}" id="listado-actos-tab" data-bs-toggle="tab" data-bs-target="#tab-listado-actos" type="button" role="tab">
+                <i class="ti ti-list me-1"></i> Listado de Actos
+                <span class="badge bg-secondary ms-1">{{ $actos->total() }}</span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="actosTabsContent">
+        <div class="tab-pane fade {{ ! $openListActos ? 'show active' : '' }}" id="tab-nuevo-acto" role="tabpanel">
             <div class="card">
                 <div class="card-header"><h5 class="mb-0">Registrar Nuevo Acto</h5></div>
                 <div class="card-body">
@@ -100,7 +118,7 @@
             </div>
         </div>
 
-        <div class="col-lg-7">
+        <div class="tab-pane fade {{ $openListActos ? 'show active' : '' }}" id="tab-listado-actos" role="tabpanel">
             <div class="card">
                 <div class="card-header"><h5 class="mb-0">Listado de Actos</h5></div>
                 <div class="card-body table-responsive">
