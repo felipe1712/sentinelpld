@@ -9,8 +9,26 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-lg-4">
+    @php
+        $openListCumplimiento = ! $errors->any() && (request()->has('page') || session('success') || session('error'));
+    @endphp
+
+    <ul class="nav nav-tabs mb-3" id="cumplimientoTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{ ! $openListCumplimiento ? 'active' : '' }}" id="nuevo-cumplimiento-tab" data-bs-toggle="tab" data-bs-target="#tab-nuevo-cumplimiento" type="button" role="tab">
+                <i class="ti ti-plus me-1"></i> Registrar Evidencia Interna
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{ $openListCumplimiento ? 'active' : '' }}" id="historico-cumplimiento-tab" data-bs-toggle="tab" data-bs-target="#tab-historico-cumplimiento" type="button" role="tab">
+                <i class="ti ti-history me-1"></i> Histórico de Cumplimiento Interno
+                <span class="badge bg-secondary ms-1">{{ $registros->total() }}</span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="cumplimientoTabsContent">
+        <div class="tab-pane fade {{ ! $openListCumplimiento ? 'show active' : '' }}" id="tab-nuevo-cumplimiento" role="tabpanel">
             <div class="card">
                 <div class="card-header"><h5 class="mb-0">Registrar Evidencia Interna</h5></div>
                 <div class="card-body">
@@ -58,7 +76,7 @@
             </div>
         </div>
 
-        <div class="col-lg-8">
+        <div class="tab-pane fade {{ $openListCumplimiento ? 'show active' : '' }}" id="tab-historico-cumplimiento" role="tabpanel">
             <div class="card">
                 <div class="card-header"><h5 class="mb-0">Histórico de Cumplimiento Interno</h5></div>
                 <div class="card-body table-responsive">
