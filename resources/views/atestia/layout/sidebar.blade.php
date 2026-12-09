@@ -24,7 +24,7 @@
                 <li class="no-sub">
                     <a href="{{ route('atestia.admin.notarias.index') }}">
                         <i class="ti ti-building"></i>
-                        Notarías y Clientes
+                        Clientes
                     </a>
                 </li>
                 <li class="no-sub">

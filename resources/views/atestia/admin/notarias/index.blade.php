@@ -35,7 +35,7 @@
                             <input type="text" name="titular" class="form-control" required>
                         </div>
                         <div class="mb-2">
-                            <label class="form-label">Actividad Vulnerable (Art. 17 LFPIORPI) <span class="text-danger">*</span></label>
+                            <label class="form-label">Actividad Vulnerable <span class="text-danger">*</span></label>
                             <select name="actividad_vulnerable_clave" id="select-actividad-vulnerable" class="form-select" required>
                                 @foreach($actividades as $act)
                                     <option value="{{ $act->clave }}"
@@ -43,7 +43,7 @@
                                             data-aviso-umbral="{{ $act->umbral_aviso_tipo === 'siempre' ? 'Siempre' : ($act->umbral_aviso_tipo === 'subactos' ? 'Por sub-acto' : ($act->umbral_aviso_umas ? number_format($act->umbral_aviso_umas, 0) . ' UMA' : 'N/A')) }}"
                                             data-art32="{{ $act->aplica_art32_efectivo ? number_format($act->art32_umbral_umas, 0) . ' UMA' : 'No aplica' }}"
                                             {{ $act->clave === '17-XII-A' ? 'selected' : '' }}>
-                                        {{ $act->fraccion_ley }} · {{ $act->nombre }}
+                                        {{ $act->nombre }}
                                     </option>
                                 @endforeach
                             </select>
@@ -92,7 +92,7 @@
                             <tr>
                                 <th>Cliente / Sujeto Obligado</th>
                                 <th>Titular / RFC</th>
-                                <th>Actividad Art. 17</th>
+                                <th>Actividad</th>
                                 <th>Plan</th>
                                 <th>Estado</th>
                                 <th>Acción</th>
