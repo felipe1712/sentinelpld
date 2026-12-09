@@ -43,5 +43,37 @@
             </table>
         </div>
     </div>
+
+    <div class="card mt-4">
+        <div class="card-header"><h5 class="mb-0">Matriz Parametrizada de Actividades Vulnerables (Art. 17 LFPIORPI)</h5></div>
+        <div class="card-body table-responsive">
+            <table class="table table-sm table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Fracción</th>
+                        <th>Actividad Vulnerable</th>
+                        <th>Umbral Identificación</th>
+                        <th>Umbral Aviso</th>
+                        <th>Efectivo Art. 32</th>
+                        <th>Estatus</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(($actividades ?? []) as $act)
+                        <tr>
+                            <td><code>{{ $act->clave }}</code></td>
+                            <td>{{ $act->nombre }}</td>
+                            <td>{{ $act->umbral_identificacion_tipo === 'siempre' ? 'Siempre' : ($act->umbral_identificacion_umas ? number_format($act->umbral_identificacion_umas, 0) . ' UMA' : 'Por verificar') }}</td>
+                            <td>{{ $act->umbral_aviso_tipo === 'siempre' ? 'Siempre' : ($act->umbral_aviso_tipo === 'subactos' ? 'Por sub-acto' : ($act->umbral_aviso_umas ? number_format($act->umbral_aviso_umas, 0) . ' UMA' : 'N/A')) }}</td>
+                            <td>{{ $act->aplica_art32_efectivo ? number_format($act->art32_umbral_umas, 0) . ' UMA' : 'No aplica' }}</td>
+                            <td><span class="badge bg-secondary">{{ $act->estatus_fuente }}</span></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@endsection
 </div>
 @endsection

@@ -21,9 +21,13 @@ class AtestiaActoController extends Controller
 {
     public function index()
     {
-        $notaria = AtestiaNotaria::first();
+        $notaria = AtestiaNotaria::with('actividadVulnerable')->first();
+        $actividadClave = $notaria?->actividad_vulnerable_clave ?? '17-XII-A';
+        $actividad = $notaria?->actividadVulnerable;
+        $esFedatario = in_array($actividadClave, ['17-XII-A', '17-XII-B', '17-XII-D'], true);
+
         $apartado = $notaria?->perfil_apartado ?? 'A';
-        $catalogo = config("atestia.catalogo_actos.{$apartado}", []);
+        $catalogo = config("atestia.catalogo_actos." . ($apartado === 'B' ? 'B' : 'A'), []);
         $fepCatalogos = config('fep_catalogos', []);
 
         $actos = AtestiaActo::with(['partes.cliente', 'pagos'])->latest()->paginate(15);
@@ -32,7 +36,10 @@ class AtestiaActoController extends Controller
             ->orderBy('nombre_razon_social')
             ->get();
 
-        return view('atestia.actos.index', compact('actos', 'clientes', 'apartado', 'catalogo', 'fepCatalogos'));
+        return view('atestia.actos.index', compact(
+            'actos', 'clientes', 'apartado', 'catalogo', 'fepCatalogos',
+            'actividad', 'actividadClave', 'esFedatario'
+        ));
     }
 
     public function store(
@@ -43,14 +50,18 @@ class AtestiaActoController extends Controller
     ) {
         $notaria = AtestiaNotaria::firstOrFail();
 
-        $inciso = $request->input('tipo_inciso');
+        $actividadClave = $request->input('actividad_vulnerable_clave')
+            ?: ($notaria->actividad_vulnerable_clave ?? '17-XII-A');
+        $esFedatario = in_array($actividadClave, ['17-XII-A', '17-XII-B', '17-XII-D'], true);
+
+        $inciso = $request->input('tipo_inciso', 'a');
         $subtipo = $request->input('subtipo');
-        $esFormatoFep = $subtipo && array_key_exists($subtipo, config('fep_catalogos.formatos', []));
-        $requiereMontoPositivo = ! $esFormatoFep && in_array($inciso, ['a', 'd', 'e'], true);
+        $esFormatoFep = $esFedatario && $subtipo && array_key_exists($subtipo, config('fep_catalogos.formatos', []));
+        $requiereMontoPositivo = $esFedatario && ! $esFormatoFep && in_array($inciso, ['a', 'd', 'e'], true);
 
         $data = $request->validate([
-            'apartado'                  => 'required|in:A,B',
-            'tipo_inciso'               => 'required|in:a,b,c,d,e',
+            'apartado'                  => 'nullable|in:A,B,G',
+            'tipo_inciso'               => 'nullable|in:a,b,c,d,e',
             'subtipo'                   => 'nullable|string|max:64',
             'instrumento_no'            => 'nullable|string|max:64',
             'fecha_otorgamiento'        => 'required|date',
@@ -59,6 +70,7 @@ class AtestiaActoController extends Controller
             'valor_comercial'           => 'nullable|numeric|min:0',
             'monto_garantia'            => 'nullable|numeric|min:0',
             'contribuciones_accesorios' => 'nullable|numeric|min:0',
+            'monto_comision'            => 'nullable|numeric|min:0',
             'cliente_id'                => 'required|uuid|exists:atestia_clientes,id',
             'rol_parte'                 => 'required|string|max:32',
             'prioridad'                 => 'nullable|in:1,2',
@@ -100,26 +112,28 @@ class AtestiaActoController extends Controller
         }
 
         $acto = AtestiaActo::create([
-            'tenant_id'                 => $notaria->tenant_id,
-            'notaria_id'                => $notaria->id,
-            'apartado'                  => $data['apartado'],
-            'tipo_inciso'               => $data['tipo_inciso'],
-            'subtipo'                   => $subtipo ?: null,
-            'instrumento_no'            => $data['instrumento_no'] ?? null,
-            'prioridad'                 => (int) ($data['prioridad'] ?? 1),
-            'tipo_alerta'               => $data['tipo_alerta'] ?? '100',
-            'descripcion_alerta'        => $data['descripcion_alerta'] ?? null,
-            'referencia_aviso'          => $data['referencia_aviso'] ?? null,
-            'persona_aviso_json'        => $data['persona_aviso'] ?? null,
-            'datos_formato_json'        => ! empty($datosFormato) ? $datosFormato : null,
-            'fecha_otorgamiento'        => $data['fecha_otorgamiento'],
-            'valor_precio'              => $valorPrecio,
-            'valor_catastral'           => $data['valor_catastral'] ?? 0,
-            'valor_comercial'           => $data['valor_comercial'] ?? 0,
-            'monto_garantia'            => $data['monto_garantia'] ?? 0,
-            'contribuciones_accesorios' => $data['contribuciones_accesorios'] ?? 0,
-            'estado'                    => 'evaluado',
-            'created_by'                => auth()->id(),
+            'tenant_id'                  => $notaria->tenant_id,
+            'notaria_id'                 => $notaria->id,
+            'actividad_vulnerable_clave' => $actividadClave,
+            'apartado'                   => $data['apartado'] ?? ($notaria->perfil_apartado ?? 'A'),
+            'tipo_inciso'                => $data['tipo_inciso'] ?? 'a',
+            'subtipo'                    => $subtipo ?: null,
+            'instrumento_no'             => $data['instrumento_no'] ?? null,
+            'prioridad'                  => (int) ($data['prioridad'] ?? 1),
+            'tipo_alerta'                => $data['tipo_alerta'] ?? '100',
+            'descripcion_alerta'         => $data['descripcion_alerta'] ?? null,
+            'referencia_aviso'           => $data['referencia_aviso'] ?? null,
+            'persona_aviso_json'         => $data['persona_aviso'] ?? null,
+            'datos_formato_json'         => ! empty($datosFormato) ? $datosFormato : null,
+            'fecha_otorgamiento'         => $data['fecha_otorgamiento'],
+            'valor_precio'               => $valorPrecio,
+            'valor_catastral'            => $data['valor_catastral'] ?? 0,
+            'valor_comercial'            => $data['valor_comercial'] ?? 0,
+            'monto_garantia'             => $data['monto_garantia'] ?? 0,
+            'contribuciones_accesorios'  => $data['contribuciones_accesorios'] ?? 0,
+            'monto_comision'             => $data['monto_comision'] ?? 0,
+            'estado'                     => 'evaluado',
+            'created_by'                 => auth()->id(),
         ]);
 
         AtestiaActoParte::create([

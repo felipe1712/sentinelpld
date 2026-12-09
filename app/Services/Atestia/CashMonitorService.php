@@ -3,7 +3,9 @@
 namespace App\Services\Atestia;
 
 use App\Models\AtestiaActo;
+use App\Models\AtestiaActividadVulnerable;
 use App\Models\AtestiaAlerta;
+use App\Models\AtestiaNotaria;
 use App\Models\AtestiaPago;
 use App\Models\AtestiaParametro;
 use Carbon\Carbon;
@@ -24,7 +26,7 @@ class CashMonitorService
         $bloqueado = false;
         $faltaComprobante = false;
 
-        if ($pago->forma === 'efectivo' && (float) $acto->valor_en_umas >= $umbralEfectivo) {
+        if ($umbralEfectivo !== null && $pago->forma === 'efectivo' && (float) $acto->valor_en_umas >= $umbralEfectivo) {
             $bloqueado = true;
             $pago->update(['bloqueado_art32' => true]);
             $acto->update(['estado' => 'bloqueado_efectivo']);
@@ -80,8 +82,21 @@ class CashMonitorService
         ];
     }
 
-    protected function resolveArt32Threshold(AtestiaActo $acto, Carbon $fechaRef): float
+    protected function resolveArt32Threshold(AtestiaActo $acto, Carbon $fechaRef): ?float
     {
+        $clave = $acto->actividad_vulnerable_clave
+            ?: AtestiaNotaria::withoutGlobalScopes()->where('id', $acto->notaria_id)->value('actividad_vulnerable_clave');
+
+        if ($clave && ! in_array($clave, ['17-XII-A', '17-XII-B', '17-XII-D'], true)) {
+            $actividad = AtestiaActividadVulnerable::findByClave($clave);
+            if ($actividad) {
+                if (! $actividad->aplica_art32_efectivo) {
+                    return null;
+                }
+                return (float) ($actividad->art32_umbral_umas ?? 3210);
+            }
+        }
+
         if ($acto->apartado === 'A' && $acto->tipo_inciso === 'a') {
             return (float) AtestiaParametro::getValor('art32_efectivo_inmuebles_umas', 8025, $fechaRef);
         }

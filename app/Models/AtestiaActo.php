@@ -14,12 +14,12 @@ class AtestiaActo extends Model
     protected $table = 'atestia_actos';
 
     protected $fillable = [
-        'tenant_id', 'notaria_id', 'apartado', 'tipo_inciso', 'subtipo', 'instrumento_no',
+        'tenant_id', 'notaria_id', 'actividad_vulnerable_clave', 'apartado', 'tipo_inciso', 'subtipo', 'instrumento_no',
         'prioridad', 'tipo_alerta', 'descripcion_alerta', 'referencia_aviso',
         'persona_aviso_json', 'solicitante_material_json', 'datos_formato_json', 'xml_generado', 'xml_generado_en',
         'fecha_otorgamiento', 'fecha_protocolizacion', 'valor_precio', 'valor_catastral',
-        'valor_comercial', 'monto_garantia', 'contribuciones_accesorios',
-        'monto_computable_umbral', 'uma_valor_aplicado', 'valor_en_umas', 'moneda',
+        'valor_comercial', 'monto_garantia', 'contribuciones_accesorios', 'monto_comision',
+        'monto_computable_umbral', 'uma_valor_aplicado', 'valor_en_umas', 'requiere_identificacion', 'moneda',
         'excepcion_financiera', 'fe_publica_en_avaluo', 'estado', 'abstencion_motivo',
         'excepcion_firmada_por', 'excepcion_motivo', 'fecha_cierre', 'created_by',
     ];
@@ -37,9 +37,11 @@ class AtestiaActo extends Model
         'valor_comercial'           => 'decimal:2',
         'monto_garantia'            => 'decimal:2',
         'contribuciones_accesorios' => 'decimal:2',
+        'monto_comision'            => 'decimal:2',
         'monto_computable_umbral'   => 'decimal:2',
         'uma_valor_aplicado'        => 'decimal:4',
         'valor_en_umas'             => 'decimal:2',
+        'requiere_identificacion'   => 'boolean',
         'excepcion_financiera'      => 'boolean',
         'fe_publica_en_avaluo'      => 'boolean',
     ];

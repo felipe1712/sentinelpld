@@ -4,8 +4,13 @@
 @section('main-content')
 <div class="container-fluid">
     <div class="row m-1">
-        <div class="col-12">
-            <h4 class="main-title">Actos e Instrumentos (Apartado {{ $apartado }})</h4>
+        <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h4 class="main-title mb-0">Operaciones y Actos</h4>
+            @if(!empty($actividad))
+                <span class="badge bg-primary fs-6">
+                    {{ $actividad->fraccion_ley }} · {{ $actividad->nombre }}
+                </span>
+            @endif
         </div>
     </div>
 
@@ -35,6 +40,9 @@
                     <form method="POST" action="{{ route('atestia.actos.store') }}" id="form-acto">
                         @csrf
                         <input type="hidden" name="apartado" id="input-apartado" value="{{ $apartado }}">
+                        <input type="hidden" name="actividad_vulnerable_clave" value="{{ $actividadClave ?? '17-XII-A' }}">
+
+                        @if(!empty($esFedatario))
                         <div class="mb-2">
                             <label class="form-label">Formato UIF / Reporte XML (1 al 10)</label>
                             <select name="subtipo" id="select-subtipo" class="form-select">
@@ -60,6 +68,25 @@
                             </select>
                             @error('tipo_inciso')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
+                        @else
+                        <input type="hidden" name="tipo_inciso" value="a">
+                        @if(!empty($actividad?->subactos_json))
+                            <div class="mb-2">
+                                <label class="form-label">Subtipo de Operación ({{ $actividad->fraccion_ley }})</label>
+                                <select name="subtipo" class="form-select">
+                                    @foreach($actividad->subactos_json as $subKey => $subInfo)
+                                        <option value="{{ $subKey }}">{{ $subInfo['nombre'] ?? $subKey }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+                        @if(($actividadClave ?? '') === '17-XVI')
+                            <div class="mb-2">
+                                <label class="form-label">Comisión Cobrada (MXN) — Umbral 4 UMA</label>
+                                <input type="number" step="0.01" min="0" name="monto_comision" class="form-control" value="{{ old('monto_comision', 0) }}">
+                            </div>
+                        @endif
+                        @endif
                         <div class="mb-2">
                             <label class="form-label">Compareciente / Cliente <span class="text-danger">*</span></label>
                             <select name="cliente_id" id="select-cliente" class="form-select @error('cliente_id') is-invalid @enderror" required>

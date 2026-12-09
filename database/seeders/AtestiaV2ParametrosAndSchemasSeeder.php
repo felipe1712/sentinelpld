@@ -64,5 +64,6 @@ class AtestiaV2ParametrosAndSchemasSeeder extends Seeder
                 }
             }
         }
+        $this->call(AtestiaActividadesVulnerablesSeeder::class);
     }
 }

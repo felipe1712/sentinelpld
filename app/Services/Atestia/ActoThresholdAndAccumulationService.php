@@ -3,6 +3,8 @@
 namespace App\Services\Atestia;
 
 use App\Models\AtestiaActo;
+use App\Models\AtestiaActividadVulnerable;
+use App\Models\AtestiaNotaria;
 use App\Models\AtestiaParametro;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -11,13 +13,17 @@ class ActoThresholdAndAccumulationService
 {
     /**
      * Calcula el monto computable, su equivalente en UMAs según la fecha de
-     * otorgamiento y determina si el acto genera obligación de aviso por sí mismo
-     * o por acumulación (6 meses).
+     * otorgamiento y determina si el acto/operación genera obligación de
+     * identificación y de aviso por sí mismo o por acumulación (6 meses).
      */
     public function evaluateActo(AtestiaActo $acto): array
     {
         $fechaOtorgamiento = Carbon::parse($acto->fecha_otorgamiento);
         $umaValor = (float) AtestiaParametro::getValor('uma_diaria_mxn', 117.31, $fechaOtorgamiento);
+
+        $clave = $acto->actividad_vulnerable_clave
+            ?: AtestiaNotaria::withoutGlobalScopes()->where('id', $acto->notaria_id)->value('actividad_vulnerable_clave')
+            ?: ($acto->apartado === 'B' ? '17-XII-B' : '17-XII-A');
 
         $baseMax = max(
             (float) $acto->valor_precio,
@@ -30,45 +36,115 @@ class ActoThresholdAndAccumulationService
         $computable = max(0.0, $baseMax - (float) $acto->contribuciones_accesorios);
         $umas = $umaValor > 0 ? round($computable / $umaValor, 2) : 0.0;
 
+        $actividad = AtestiaActividadVulnerable::findByClave($clave);
+        $reqId = $this->evaluateIdentificacion($actividad, $umas);
+
         $acto->update([
-            'monto_computable_umbral' => $computable,
-            'uma_valor_aplicado'      => $umaValor,
-            'valor_en_umas'           => $umas,
+            'actividad_vulnerable_clave' => $clave,
+            'monto_computable_umbral'    => $computable,
+            'uma_valor_aplicado'         => $umaValor,
+            'valor_en_umas'              => $umas,
+            'requiere_identificacion'    => $reqId,
         ]);
 
-        $regla = config("atestia.catalogo_actos.{$acto->apartado}.{$acto->tipo_inciso}");
-        if (! $regla || $acto->excepcion_financiera) {
-            return $this->result($umas, false, false, false, null, $umaValor, null, $acto);
+        if (in_array($clave, ['17-XII-A', '17-XII-B', '17-XII-D'], true)) {
+            $apartadoEval = $clave === '17-XII-B' ? 'B' : 'A';
+            $regla = config("atestia.catalogo_actos.{$apartadoEval}.{$acto->tipo_inciso}");
+            if (! $regla || $acto->excepcion_financiera) {
+                return $this->result($umas, false, false, false, null, $umaValor, null, $acto, $clave, $reqId);
+            }
+
+            // B-a (Corredores): solo aplica si se utiliza fe pública en el avalúo (Reglamento Art. 29)
+            if ($apartadoEval === 'B' && $acto->tipo_inciso === 'a' && ! $acto->fe_publica_en_avaluo) {
+                return $this->result($umas, false, false, false, null, $umaValor, null, $acto, $clave, $reqId);
+            }
+
+            if ($regla['siempre_aviso']) {
+                return $this->result($umas, true, false, false, $regla['canal'], $umaValor, 0.0, $acto, $clave, $reqId);
+            }
+
+            $umbralUmas = (float) AtestiaParametro::getValor($regla['umbral_clave'], 0, $fechaOtorgamiento);
+            if ($umbralUmas > 0 && $umas >= $umbralUmas) {
+                return $this->result($umas, true, false, false, $regla['canal'], $umaValor, $umbralUmas, $acto, $clave, $reqId);
+            }
+
+            $cercaUmbral = $umbralUmas > 0 && $umas >= ($umbralUmas * 0.80) && $umas < $umbralUmas;
+            $acumulaAlcanza = false;
+            if ($regla['acumula'] && $umbralUmas > 0) {
+                $acumulaAlcanza = $this->checkSixMonthAccumulation($acto, $umbralUmas, $umaValor, $clave, true);
+            }
+
+            return $this->result($umas, $acumulaAlcanza, $acumulaAlcanza, $cercaUmbral, $regla['canal'], $umaValor, $umbralUmas, $acto, $clave, $reqId);
         }
 
-        // B-a (Corredores): solo aplica si se utiliza fe pública en el avalúo (Reglamento Art. 29)
-        if ($acto->apartado === 'B' && $acto->tipo_inciso === 'a' && ! $acto->fe_publica_en_avaluo) {
-            return $this->result($umas, false, false, false, null, $umaValor, null, $acto);
+        // Evaluación general para fracciones Art. 17 I..XI, XIII..XVI
+        if (! $actividad || $acto->excepcion_financiera) {
+            return $this->result($umas, false, false, false, null, $umaValor, null, $acto, $clave, $reqId);
         }
 
-        if ($regla['siempre_aviso']) {
-            return $this->result($umas, true, false, false, $regla['canal'], $umaValor, 0.0, $acto);
+        $canal = $actividad->canal_aviso ?: 'portal';
+
+        if ($actividad->umbral_aviso_tipo === 'siempre') {
+            return $this->result($umas, true, false, false, $canal, $umaValor, 0.0, $acto, $clave, $reqId);
         }
 
-        $umbralUmas = (float) AtestiaParametro::getValor($regla['umbral_clave'], 0, $fechaOtorgamiento);
+        if ($actividad->umbral_aviso_tipo === 'comision_o_operacion') {
+            $umbralOp = (float) ($actividad->umbral_aviso_umas ?? 210);
+            $umbralCom = (float) ($actividad->umbral_comision_umas ?? 4);
+            $comisionUmas = $umaValor > 0 ? round(((float) $acto->monto_comision) / $umaValor, 2) : 0.0;
+            $requiere = ($umas >= $umbralOp) || ($comisionUmas >= $umbralCom);
+            $cerca = ! $requiere && $umbralOp > 0 && $umas >= ($umbralOp * 0.80);
+
+            return $this->result($umas, $requiere, false, $cerca, $canal, $umaValor, $umbralOp, $acto, $clave, $reqId);
+        }
+
+        if ($actividad->umbral_aviso_tipo === 'subactos') {
+            $sub = $actividad->subactos_json[$acto->subtipo] ?? null;
+            if (! $sub) {
+                return $this->result($umas, false, false, false, $canal, $umaValor, null, $acto, $clave, $reqId);
+            }
+            if (! empty($sub['siempre_aviso'])) {
+                return $this->result($umas, true, false, false, $canal, $umaValor, 0.0, $acto, $clave, $reqId);
+            }
+            $umbralUmas = (float) ($sub['umbral_umas'] ?? 0);
+            $requiere = $umbralUmas > 0 && $umas >= $umbralUmas;
+            $cerca = ! $requiere && $umbralUmas > 0 && $umas >= ($umbralUmas * 0.80);
+
+            return $this->result($umas, $requiere, false, $cerca, $canal, $umaValor, $umbralUmas, $acto, $clave, $reqId);
+        }
+
+        $umbralUmas = (float) ($actividad->umbral_aviso_umas ?? 0);
         if ($umbralUmas > 0 && $umas >= $umbralUmas) {
-            return $this->result($umas, true, false, false, $regla['canal'], $umaValor, $umbralUmas, $acto);
+            return $this->result($umas, true, false, false, $canal, $umaValor, $umbralUmas, $acto, $clave, $reqId);
         }
 
-        // Zona de posible fraccionamiento (80% a 99% del umbral) -> Alerta A06
         $cercaUmbral = $umbralUmas > 0 && $umas >= ($umbralUmas * 0.80) && $umas < $umbralUmas;
-
-        // Acumulación a 6 meses (Acuerdo Art. 19: excluye A-b, A-e y todo Apartado B)
         $acumulaAlcanza = false;
-        if ($regla['acumula'] && $umbralUmas > 0) {
-            $acumulaAlcanza = $this->checkSixMonthAccumulation($acto, $umbralUmas, $umaValor);
+        if ($actividad->permite_acumulacion && $umbralUmas > 0) {
+            $acumulaAlcanza = $this->checkSixMonthAccumulation($acto, $umbralUmas, $umaValor, $clave, false);
         }
 
-        return $this->result($umas, $acumulaAlcanza, $acumulaAlcanza, $cercaUmbral, $regla['canal'], $umaValor, $umbralUmas, $acto);
+        return $this->result($umas, $acumulaAlcanza, $acumulaAlcanza, $cercaUmbral, $canal, $umaValor, $umbralUmas, $acto, $clave, $reqId);
     }
 
-    protected function checkSixMonthAccumulation(AtestiaActo $acto, float $umbralUmas, float $umaValor): bool
+    protected function evaluateIdentificacion(?AtestiaActividadVulnerable $actividad, float $umas): bool
     {
+        if (! $actividad || $actividad->umbral_identificacion_tipo === 'siempre') {
+            return true;
+        }
+        if ($actividad->umbral_identificacion_tipo === 'uma' && $actividad->umbral_identificacion_umas !== null) {
+            return $umas >= (float) $actividad->umbral_identificacion_umas;
+        }
+        return true;
+    }
+
+    protected function checkSixMonthAccumulation(
+        AtestiaActo $acto,
+        float $umbralUmas,
+        float $umaValor,
+        string $clave,
+        bool $filterByInciso
+    ): bool {
         $ventanaMeses = (int) AtestiaParametro::getValor('ventana_acumulacion_meses', 6);
         $fechaRef = Carbon::parse($acto->fecha_otorgamiento);
         $desde = $fechaRef->copy()->subMonths($ventanaMeses)->toDateString();
@@ -80,18 +156,23 @@ class ActoThresholdAndAccumulationService
         }
 
         foreach ($clienteIds as $clienteId) {
-            $sumaMxn = DB::table('atestia_actos as a')
+            $q = DB::table('atestia_actos as a')
                 ->join('atestia_acto_partes as ap', 'ap.acto_id', '=', 'a.id')
                 ->where('a.tenant_id', $acto->tenant_id)
                 ->where('ap.cliente_id', $clienteId)
-                ->where('a.apartado', $acto->apartado)
-                ->where('a.tipo_inciso', $acto->tipo_inciso)
                 ->where('a.excepcion_financiera', false)
                 ->whereNotIn('a.estado', ['abstencion'])
                 ->whereDate('a.fecha_otorgamiento', '>=', $desde)
-                ->whereDate('a.fecha_otorgamiento', '<=', $hasta)
-                ->sum('a.monto_computable_umbral');
+                ->whereDate('a.fecha_otorgamiento', '<=', $hasta);
 
+            if ($filterByInciso) {
+                $q->where('a.apartado', $acto->apartado)
+                  ->where('a.tipo_inciso', $acto->tipo_inciso);
+            } else {
+                $q->where('a.actividad_vulnerable_clave', $clave);
+            }
+
+            $sumaMxn = $q->sum('a.monto_computable_umbral');
             $sumaUmas = $umaValor > 0 ? ($sumaMxn / $umaValor) : 0.0;
             if ($sumaUmas >= $umbralUmas) {
                 return true;
@@ -109,7 +190,9 @@ class ActoThresholdAndAccumulationService
         ?string $canal,
         float $umaAplicada,
         ?float $umbralAplicableUmas,
-        AtestiaActo $acto
+        AtestiaActo $acto,
+        string $clave = '17-XII-A',
+        bool $requiereIdentificacion = true
     ): array {
         $fechaLimite = null;
         if ($requiereAviso) {
@@ -118,15 +201,19 @@ class ActoThresholdAndAccumulationService
         }
 
         return [
-            'valor_en_umas'         => $umas,
-            'uma_aplicada'          => $umaAplicada,
-            'umbral_aplicable_umas' => $umbralAplicableUmas,
-            'inciso'                => "{$acto->apartado}-{$acto->tipo_inciso}",
-            'requiere_aviso'        => $requiereAviso,
-            'por_acumulacion'       => $porAcumulacion,
-            'cerca_umbral'          => $cercaUmbral,
-            'canal'                 => $canal,
-            'fecha_limite_aviso'    => $fechaLimite,
+            'actividad_clave'         => $clave,
+            'requiere_identificacion' => $requiereIdentificacion,
+            'valor_en_umas'           => $umas,
+            'uma_aplicada'            => $umaAplicada,
+            'umbral_aplicable_umas'   => $umbralAplicableUmas,
+            'inciso'                  => in_array($clave, ['17-XII-A', '17-XII-B', '17-XII-D'], true)
+                ? "{$acto->apartado}-{$acto->tipo_inciso}"
+                : $clave,
+            'requiere_aviso'          => $requiereAviso,
+            'por_acumulacion'         => $porAcumulacion,
+            'cerca_umbral'            => $cercaUmbral,
+            'canal'                   => $canal,
+            'fecha_limite_aviso'      => $fechaLimite,
         ];
     }
 }

@@ -5,43 +5,51 @@
 <div class="container-fluid">
     <div class="row m-1">
         <div class="col-12">
-            <h4 class="main-title">Notarías y Clientes</h4>
+            <h4 class="main-title">Sujetos Obligados y Clientes (Art. 17 LFPIORPI)</h4>
         </div>
     </div>
 
     <div class="row">
         <div class="col-lg-4">
             <div class="card">
-                <div class="card-header"><h5 class="mb-0">Nueva Notaría / Cliente</h5></div>
+                <div class="card-header"><h5 class="mb-0">Nuevo Sujeto Obligado / Cliente</h5></div>
                 <div class="card-body">
                     <form method="POST" action="{{ route('atestia.admin.notarias.store') }}">
                         @csrf
                         <div class="mb-2">
-                            <label class="form-label">Nombre Comercial</label>
-                            <input type="text" name="nombre_comercial" class="form-control" placeholder="Ej. Notaría Pública No. 12" required>
+                            <label class="form-label">Nombre Comercial / Razón Social</label>
+                            <input type="text" name="nombre_comercial" class="form-control" placeholder="Ej. Inmobiliaria del Valle o Notaría 12" required>
                         </div>
                         <div class="row">
                             <div class="col-6 mb-2">
-                                <label class="form-label">RFC Titular</label>
+                                <label class="form-label">RFC Sujeto Obligado</label>
                                 <input type="text" name="rfc" class="form-control" maxlength="13" required>
                             </div>
                             <div class="col-6 mb-2">
-                                <label class="form-label">Número</label>
-                                <input type="text" name="numero_fedatario" class="form-control" placeholder="Ej. 12">
+                                <label class="form-label">No. Patente / Registro</label>
+                                <input type="text" name="numero_fedatario" class="form-control" placeholder="Opcional">
                             </div>
                         </div>
                         <div class="mb-2">
-                            <label class="form-label">Nombre del Fedatario Titular</label>
+                            <label class="form-label">Titular / Representante Encargado</label>
                             <input type="text" name="titular" class="form-control" required>
                         </div>
+                        <div class="mb-2">
+                            <label class="form-label">Actividad Vulnerable (Art. 17 LFPIORPI) <span class="text-danger">*</span></label>
+                            <select name="actividad_vulnerable_clave" id="select-actividad-vulnerable" class="form-select" required>
+                                @foreach($actividades as $act)
+                                    <option value="{{ $act->clave }}"
+                                            data-id-umbral="{{ $act->umbral_identificacion_tipo === 'siempre' ? 'Siempre' : ($act->umbral_identificacion_umas ? number_format($act->umbral_identificacion_umas, 0) . ' UMA' : 'Por verificar') }}"
+                                            data-aviso-umbral="{{ $act->umbral_aviso_tipo === 'siempre' ? 'Siempre' : ($act->umbral_aviso_tipo === 'subactos' ? 'Por sub-acto' : ($act->umbral_aviso_umas ? number_format($act->umbral_aviso_umas, 0) . ' UMA' : 'N/A')) }}"
+                                            data-art32="{{ $act->aplica_art32_efectivo ? number_format($act->art32_umbral_umas, 0) . ' UMA' : 'No aplica' }}"
+                                            {{ $act->clave === '17-XII-A' ? 'selected' : '' }}>
+                                        {{ $act->fraccion_ley }} · {{ $act->nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="small text-muted mt-1" id="actividad-resumen"></div>
+                        </div>
                         <div class="row">
-                            <div class="col-6 mb-2">
-                                <label class="form-label">Tipo</label>
-                                <select name="tipo_fedatario" class="form-select">
-                                    <option value="NOTARIO">Notario Público</option>
-                                    <option value="CORREDOR">Corredor Público</option>
-                                </select>
-                            </div>
                             <div class="col-6 mb-2">
                                 <label class="form-label">Plan</label>
                                 <select name="perfil_servicio" class="form-select">
@@ -49,10 +57,10 @@
                                     <option value="lite">Lite</option>
                                 </select>
                             </div>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Entidad Federativa</label>
-                            <input type="text" name="entidad_federativa" class="form-control" placeholder="Ej. CDMX, Jalisco">
+                            <div class="col-6 mb-2">
+                                <label class="form-label">Entidad Federativa</label>
+                                <input type="text" name="entidad_federativa" class="form-control" placeholder="Ej. CDMX, Jalisco">
+                            </div>
                         </div>
 
                         <hr>
@@ -82,9 +90,9 @@
                     <table class="table table-hover align-middle">
                         <thead>
                             <tr>
-                                <th>Cliente / Notaría</th>
+                                <th>Cliente / Sujeto Obligado</th>
                                 <th>Titular / RFC</th>
-                                <th>Apartado</th>
+                                <th>Actividad Art. 17</th>
                                 <th>Plan</th>
                                 <th>Estado</th>
                                 <th>Acción</th>
@@ -98,7 +106,10 @@
                                         <div>{{ $notaria->titular }}</div>
                                         <small class="text-muted">{{ $notaria->rfc }} · {{ $notaria->entidad_federativa }}</small>
                                     </td>
-                                    <td>{{ $notaria->tipo_fedatario }} ({{ $notaria->perfil_apartado }})</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ $notaria->actividad_vulnerable_clave ?? '17-XII-A' }}</span>
+                                        <div class="small text-muted">{{ $notaria->actividadVulnerable?->nombre ?? $notaria->tipo_fedatario }}</div>
+                                    </td>
                                     <td><span class="badge bg-info">{{ strtoupper($notaria->perfil_servicio) }}</span></td>
                                     <td>
                                         <span class="badge {{ $notaria->activo ? 'bg-success' : 'bg-danger' }}">
@@ -126,4 +137,21 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const sel = document.getElementById('select-actividad-vulnerable');
+    const out = document.getElementById('actividad-resumen');
+    if (!sel || !out) return;
+    const render = () => {
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt) return;
+        out.textContent = `Identificación: ${opt.dataset.idUmbral} · Aviso: ${opt.dataset.avisoUmbral} · Efectivo Art. 32: ${opt.dataset.art32}`;
+    };
+    sel.addEventListener('change', render);
+    render();
+});
+</script>
+@endpush
 @endsection
