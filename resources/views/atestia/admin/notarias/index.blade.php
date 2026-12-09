@@ -10,54 +10,55 @@
     </div>
 
     <div class="row">
-        <div class="col-lg-4">
+        <div class="col-12 mb-4">
             <div class="card">
                 <div class="card-header"><h5 class="mb-0">Nuevo Sujeto Obligado / Cliente</h5></div>
                 <div class="card-body">
                     <form method="POST" action="{{ route('atestia.admin.notarias.store') }}">
                         @csrf
-                        <div class="mb-2">
-                            <label class="form-label">Nombre Comercial / Razón Social</label>
-                            <input type="text" name="nombre_comercial" class="form-control" placeholder="Ej. Inmobiliaria del Valle o Notaría 12" required>
-                        </div>
                         <div class="row">
-                            <div class="col-6 mb-2">
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label">Nombre Comercial / Razón Social</label>
+                                <input type="text" name="nombre_comercial" class="form-control" placeholder="Ej. Inmobiliaria del Valle o Notaría 12" required>
+                            </div>
+                            <div class="col-md-2 mb-2">
                                 <label class="form-label">RFC Sujeto Obligado</label>
                                 <input type="text" name="rfc" class="form-control" maxlength="13" required>
                             </div>
-                            <div class="col-6 mb-2">
+                            <div class="col-md-2 mb-2">
                                 <label class="form-label">No. Patente / Registro</label>
                                 <input type="text" name="numero_fedatario" class="form-control" placeholder="Opcional">
                             </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label">Titular / Representante Encargado</label>
+                                <input type="text" name="titular" class="form-control" required>
+                            </div>
                         </div>
-                        <div class="mb-2">
-                            <label class="form-label">Titular / Representante Encargado</label>
-                            <input type="text" name="titular" class="form-control" required>
-                        </div>
-                        <div class="mb-2">
-                            <label class="form-label">Actividad Vulnerable <span class="text-danger">*</span></label>
-                            <select name="actividad_vulnerable_clave" id="select-actividad-vulnerable" class="form-select" required>
-                                @foreach($actividades as $act)
-                                    <option value="{{ $act->clave }}"
-                                            data-id-umbral="{{ $act->umbral_identificacion_tipo === 'siempre' ? 'Siempre' : ($act->umbral_identificacion_umas ? number_format($act->umbral_identificacion_umas, 0) . ' UMA' : 'Por verificar') }}"
-                                            data-aviso-umbral="{{ $act->umbral_aviso_tipo === 'siempre' ? 'Siempre' : ($act->umbral_aviso_tipo === 'subactos' ? 'Por sub-acto' : ($act->umbral_aviso_umas ? number_format($act->umbral_aviso_umas, 0) . ' UMA' : 'N/A')) }}"
-                                            data-art32="{{ $act->aplica_art32_efectivo ? number_format($act->art32_umbral_umas, 0) . ' UMA' : 'No aplica' }}"
-                                            {{ $act->clave === '17-XII-A' ? 'selected' : '' }}>
-                                        {{ $act->nombre }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <div class="small text-muted mt-1" id="actividad-resumen"></div>
-                        </div>
+
                         <div class="row">
-                            <div class="col-6 mb-2">
+                            <div class="col-md-6 mb-2">
+                                <label class="form-label">Actividad Vulnerable <span class="text-danger">*</span></label>
+                                <select name="actividad_vulnerable_clave" id="select-actividad-vulnerable" class="form-select" required>
+                                    @foreach($actividades as $act)
+                                        <option value="{{ $act->clave }}"
+                                                data-id-umbral="{{ $act->umbral_identificacion_tipo === 'siempre' ? 'Siempre' : ($act->umbral_identificacion_umas ? number_format($act->umbral_identificacion_umas, 0) . ' UMA' : 'Por verificar') }}"
+                                                data-aviso-umbral="{{ $act->umbral_aviso_tipo === 'siempre' ? 'Siempre' : ($act->umbral_aviso_tipo === 'subactos' ? 'Por sub-acto' : ($act->umbral_aviso_umas ? number_format($act->umbral_aviso_umas, 0) . ' UMA' : 'N/A')) }}"
+                                                data-art32="{{ $act->aplica_art32_efectivo ? number_format($act->art32_umbral_umas, 0) . ' UMA' : 'No aplica' }}"
+                                                {{ $act->clave === '17-XII-A' ? 'selected' : '' }}>
+                                            {{ $act->nombre }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="small text-muted mt-1" id="actividad-resumen"></div>
+                            </div>
+                            <div class="col-md-3 mb-2">
                                 <label class="form-label">Plan</label>
                                 <select name="perfil_servicio" class="form-select">
                                     <option value="pro">Pro</option>
                                     <option value="lite">Lite</option>
                                 </select>
                             </div>
-                            <div class="col-6 mb-2">
+                            <div class="col-md-3 mb-2">
                                 <label class="form-label">Entidad Federativa</label>
                                 <input type="text" name="entidad_federativa" class="form-control" placeholder="Ej. CDMX, Jalisco">
                             </div>
@@ -65,25 +66,29 @@
 
                         <hr>
                         <h6 class="fw-bold mb-2">Usuario Administrador Inicial</h6>
-                        <div class="mb-2">
-                            <label class="form-label">Nombre</label>
-                            <input type="text" name="admin_name" class="form-control" required>
+                        <div class="row align-items-end">
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label">Nombre</label>
+                                <input type="text" name="admin_name" class="form-control" required>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label">Correo Electrónico</label>
+                                <input type="email" name="admin_email" class="form-control" required>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label">Contraseña (mín. 8 caracteres)</label>
+                                <input type="password" name="admin_password" class="form-control" minlength="8" required>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <button type="submit" class="btn btn-primary w-100">Crear Cliente y Administrador</button>
+                            </div>
                         </div>
-                        <div class="mb-2">
-                            <label class="form-label">Correo Electrónico</label>
-                            <input type="email" name="admin_email" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Contraseña (mín. 8 caracteres)</label>
-                            <input type="password" name="admin_password" class="form-control" minlength="8" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">Crear Notaría y Administrador</button>
                     </form>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-8">
+        <div class="col-12">
             <div class="card">
                 <div class="card-header"><h5 class="mb-0">Clientes Registrados</h5></div>
                 <div class="card-body table-responsive">
