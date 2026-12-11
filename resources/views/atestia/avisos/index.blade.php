@@ -43,20 +43,29 @@
                             $actosAviso = collect((array) $aviso->acto_ids)
                                 ->map(fn ($aid) => $actosById->get($aid))
                                 ->filter();
+                            $vencido = $aviso->fecha_limite
+                                && $aviso->fecha_limite->lt(now()->startOfDay())
+                                && $aviso->estado !== 'presentado';
                         @endphp
-                        <tr>
+                        <tr class="{{ $vencido ? 'table-danger' : '' }}">
                             <td>{{ strtoupper($aviso->tipo) }}</td>
                             <td><span class="badge bg-info">{{ strtoupper($aviso->canal) }}</span></td>
-                            <td><strong>{{ $aviso->fecha_limite?->format('Y-m-d') }}</strong></td>
+                            <td>
+                                <strong>{{ $aviso->fecha_limite?->format('Y-m-d') }}</strong>
+                                @if($vencido)
+                                    <div><span class="badge bg-danger mt-1">VENCIDO ({{ $aviso->fecha_limite->diffInDays(now()->startOfDay()) }} días)</span></div>
+                                @endif
+                            </td>
                             <td>
                                 @if($actosAviso->isNotEmpty())
+                                    <div class="fw-bold f-s-12 mb-1">{{ $actosAviso->count() }} acto(s) agrupado(s):</div>
                                     <ul class="list-unstyled mb-0 f-s-12">
                                         @foreach($actosAviso as $a)
                                             <li>
                                                 <a href="{{ route('atestia.actos.index') }}">
                                                     {{ $a->instrumento_no ?? 'S/N' }}
                                                 </a>
-                                                ({{ $a->apartado }}-{{ $a->tipo_inciso }} · {{ number_format($a->valor_en_umas, 2) }} UMA)
+                                                ({{ $a->actividad_vulnerable_clave ?? ($a->apartado . '-' . $a->tipo_inciso) }} · {{ number_format($a->valor_en_umas, 2) }} UMA)
                                             </li>
                                         @endforeach
                                     </ul>

@@ -116,6 +116,7 @@ Route::middleware(['auth', 'password.changed'])->prefix('app')->name('atestia.')
 
     Route::middleware(['permission:atestia.expedientes.ver'])->group(function () {
         Route::get('/clientes', [App\Http\Controllers\Atestia\AtestiaClienteController::class, 'index'])->name('clientes.index');
+        Route::get('/clientes/{id}', [App\Http\Controllers\Atestia\AtestiaClienteController::class, 'show'])->name('clientes.show');
         Route::post('/clientes', [App\Http\Controllers\Atestia\AtestiaClienteController::class, 'store'])
             ->middleware('permission:atestia.expedientes.editar')
             ->name('clientes.store');

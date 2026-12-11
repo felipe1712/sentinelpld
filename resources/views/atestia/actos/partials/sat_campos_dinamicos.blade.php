@@ -139,6 +139,14 @@ document.addEventListener('DOMContentLoaded', function () {
             new bootstrap.Tooltip(el, { trigger: 'hover focus click' });
         }
     });
+
+    const chk27 = document.getElementById('chk-art27bis');
+    const chkPrimera = document.getElementById('chk-primera-venta');
+    if (chk27 && chkPrimera) {
+        chk27.addEventListener('change', function () {
+            if (this.checked) chkPrimera.checked = true;
+        });
+    }
 });
 </script>
 @endpush

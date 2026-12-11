@@ -138,6 +138,7 @@
                                     <td>v{{ $cliente->version }}</td>
                                     <td>
                                         <div class="d-flex gap-1">
+                                            <a href="{{ route('atestia.clientes.show', $cliente->id) }}" class="btn btn-xs btn-outline-info">Detalle</a>
                                             <button type="button" class="btn btn-xs btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#edit-cli-{{ $cliente->id }}">Editar</button>
                                             <button type="button" class="btn btn-xs btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#baja-cli-{{ $cliente->id }}">Baja</button>
                                         </div>

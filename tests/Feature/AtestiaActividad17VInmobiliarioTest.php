@@ -137,4 +137,59 @@ class AtestiaActividad17VInmobiliarioTest extends TestCase
         $res->assertOk();
         $this->assertStringContainsString('<mes_reportado>202611</mes_reportado>', $res->getContent());
     }
+
+    public function test_alertas_index_client_show_and_grouped_monthly_avisos_work(): void
+    {
+        $uma = (float) AtestiaParametro::getValor('uma_diaria_mxn', 117.31, '2026-12-01');
+        $cliente = AtestiaCliente::create([
+            'tenant_id'           => $this->tenant->id,
+            'notaria_id'          => $this->notaria->id,
+            'tipo'                => 'PF',
+            'nombre_razon_social' => 'Lucía Robles',
+        ]);
+
+        // Excepción Art. 27 Bis marcada sola (sin es_primera_venta) -> sigue exenta
+        $actoExento = AtestiaActo::create([
+            'tenant_id'                  => $this->tenant->id,
+            'notaria_id'                 => $this->notaria->id,
+            'actividad_vulnerable_clave' => '17-V',
+            'apartado'                   => 'G',
+            'tipo_inciso'                => 'a',
+            'fecha_otorgamiento'         => '2026-12-05',
+            'valor_precio'               => round(9000 * $uma, 2),
+            'excepcion_art27_bis'        => true,
+        ]);
+        $eval = app(ActoThresholdAndAccumulationService::class)->evaluateActo($actoExento);
+        $this->assertFalse($eval['requiere_aviso']);
+
+        // Dos actos en el mismo mes se agrupan en un solo aviso mensual
+        $cal = app(AvisoCalendarService::class);
+        $a1 = AtestiaActo::create([
+            'tenant_id' => $this->tenant->id, 'notaria_id' => $this->notaria->id,
+            'actividad_vulnerable_clave' => '17-V', 'apartado' => 'G', 'tipo_inciso' => 'a',
+            'fecha_otorgamiento' => '2026-11-05', 'valor_precio' => round(9000 * $uma, 2),
+        ]);
+        $a2 = AtestiaActo::create([
+            'tenant_id' => $this->tenant->id, 'notaria_id' => $this->notaria->id,
+            'actividad_vulnerable_clave' => '17-V', 'apartado' => 'G', 'tipo_inciso' => 'a',
+            'fecha_otorgamiento' => '2026-11-18', 'valor_precio' => round(9500 * $uma, 2),
+        ]);
+        $av1 = $cal->scheduleMonthlyAviso($a1, 'portal');
+        $av2 = $cal->scheduleMonthlyAviso($a2, 'portal');
+        $this->assertEquals($av1->id, $av2->id);
+        $this->assertCount(2, $av2->fresh()->acto_ids);
+
+        // Alertas 200 OK (sin error 500) y Detalle de Cliente 200 OK
+        \App\Models\AtestiaAlerta::create([
+            'tenant_id' => $this->tenant->id, 'notaria_id' => $this->notaria->id,
+            'acto_id' => $a1->id, 'cliente_id' => $cliente->id,
+            'regla_id' => 'A01', 'severidad' => 'ALTA', 'estado' => 'nueva',
+            'titulo' => 'Prueba alerta',
+        ]);
+
+        $this->actingAs($this->admin);
+        $this->get(route('atestia.alertas.index'))->assertOk();
+        $this->get(route('atestia.clientes.show', $cliente->id))->assertOk();
+        $this->get(route('atestia.avisos.index'))->assertOk();
+    }
 }

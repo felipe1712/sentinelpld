@@ -40,7 +40,7 @@
                                         ({{ $alerta->acto->apartado }}-{{ $alerta->acto->tipo_inciso }}) ·
                                     @endif
                                     @if($alerta->cliente)
-                                        Cliente: <a href="{{ route('atestia.clientes.index') }}">{{ $alerta->cliente->nombre_razon_social }}</a> ·
+                                        Cliente: <a href="{{ route('atestia.clientes.show', $alerta->cliente->id) }}">{{ $alerta->cliente->nombre_razon_social }}</a> ·
                                     @endif
                                     @if(isset($det['monto']))
                                         Monto: ${{ number_format((float) $det['monto'], 2) }} ·

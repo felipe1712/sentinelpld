@@ -37,6 +37,31 @@ class AtestiaClienteController extends Controller
         return view('atestia.clientes.index', compact('clientes', 'esquemas'));
     }
 
+    public function show(string $id, PldCryptoService $crypto)
+    {
+        $cliente = AtestiaCliente::with([
+            'personasRelacionadas',
+            'gradosRiesgo' => fn ($q) => $q->latest('calculado_en'),
+            'vinculosPep.pep',
+        ])->findOrFail($id);
+
+        $partes = \App\Models\AtestiaActoParte::with(['acto.pagos'])
+            ->where('cliente_id', $cliente->id)
+            ->latest()
+            ->get();
+
+        $alertas = \App\Models\AtestiaAlerta::where('cliente_id', $cliente->id)
+            ->latest()
+            ->get();
+
+        $rfcDescifrado = $cliente->rfc_cifrado ? $crypto->decrypt($cliente->rfc_cifrado) : null;
+        $curpDescifrada = $cliente->curp_cifrado ? $crypto->decrypt($cliente->curp_cifrado) : null;
+
+        return view('atestia.clientes.show', compact(
+            'cliente', 'partes', 'alertas', 'rfcDescifrado', 'curpDescifrada'
+        ));
+    }
+
     public function store(Request $request, PldCryptoService $crypto, AtestiaEbrScoringService $ebr)
     {
         $notaria = AtestiaNotaria::firstOrFail();

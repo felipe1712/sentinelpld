@@ -35,6 +35,24 @@ class AvisoCalendarService
             ? 'borrador'
             : 'pendiente_de_formato';
 
+        $existente = AtestiaAviso::where('tenant_id', $acto->tenant_id)
+            ->where('notaria_id', $acto->notaria_id)
+            ->where('tipo', 'mensual')
+            ->where('canal', $canal)
+            ->whereDate('fecha_limite', $fechaLimite->toDateString())
+            ->whereIn('estado', ['borrador', 'pendiente_de_formato', 'listo_para_presentar'])
+            ->first();
+
+        if ($existente) {
+            $ids = collect((array) $existente->acto_ids)
+                ->push($acto->id)
+                ->unique()
+                ->values()
+                ->all();
+            $existente->update(['acto_ids' => $ids]);
+            return $existente;
+        }
+
         return AtestiaAviso::create([
             'tenant_id'    => $acto->tenant_id,
             'notaria_id'   => $acto->notaria_id,
