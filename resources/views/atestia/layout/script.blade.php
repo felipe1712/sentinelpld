@@ -17,3 +17,4 @@
 <script src="{{asset('assets/js/script.js')}}"></script>
 
 @yield('script')
+@stack('scripts')

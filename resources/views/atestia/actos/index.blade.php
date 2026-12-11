@@ -8,7 +8,7 @@
             <h4 class="main-title mb-0">Operaciones y Actos</h4>
             @if(!empty($actividad))
                 <span class="badge bg-primary fs-6">
-                    {{ $actividad->fraccion_ley }} · {{ $actividad->nombre }}
+                    {{ $actividad->nombre }}
                 </span>
             @endif
         </div>

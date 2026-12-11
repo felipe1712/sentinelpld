@@ -4,10 +4,12 @@
         <div class="d-flex flex-wrap gap-2">
             @foreach($actividad->tooltips_json as $tipKey => $tipText)
                 <span class="badge bg-light text-dark border"
+                      tabindex="0"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
+                      data-bs-trigger="hover focus click"
                       title="{{ $tipText }}"
-                      style="cursor: help;">
+                      style="cursor: pointer;">
                     <i class="ti ti-help-circle me-1 text-primary"></i>{{ str_replace('_', ' ', ucfirst($tipKey)) }}
                 </span>
             @endforeach
@@ -134,7 +136,7 @@
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
         if (window.bootstrap && bootstrap.Tooltip) {
-            new bootstrap.Tooltip(el);
+            new bootstrap.Tooltip(el, { trigger: 'hover focus click' });
         }
     });
 });
