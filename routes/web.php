@@ -140,6 +140,7 @@ Route::middleware(['auth', 'password.changed'])->prefix('app')->name('atestia.')
     // Avisos y acuses: estrictamente prohibido para colaborador (Art. 63 fr. II LFPIORPI)
     Route::middleware(['permission:atestia.avisos.ver'])->group(function () {
         Route::get('/avisos', [App\Http\Controllers\Atestia\AtestiaAvisoController::class, 'index'])->name('avisos.index');
+        Route::get('/avisos/informe-ceros', [App\Http\Controllers\Atestia\AtestiaAvisoController::class, 'downloadInformeEnCeros'])->name('avisos.informe-ceros');
         Route::post('/avisos/{id}/acuse', [App\Http\Controllers\Atestia\AtestiaAvisoController::class, 'registerAcuse'])
             ->middleware('permission:atestia.avisos.presentar')
             ->name('avisos.acuse');

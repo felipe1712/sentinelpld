@@ -97,4 +97,38 @@ class AvisoCalendarService
 
         return now()->greaterThanOrEqualTo(Carbon::parse($vigenteDesde));
     }
+
+    /**
+     * Facilidad administrativa del Folleto SAT (SPPLD) según el 6° dígito de la clave del RFC.
+     * Si el 6° carácter es dígito (PM: posición 5; PF: también puede estar en pos 5-6), toma el primer dígito numérico o posición 5.
+     */
+    public function calculateFechaLimiteConFacilidadRfc(Carbon $fechaActo, ?string $rfc): array
+    {
+        $base17 = $fechaActo->copy()->addMonthNoOverflow()->day(17);
+        $rfcClean = strtoupper(trim((string) $rfc));
+
+        // El 6° dígito del RFC (índice 5 en base 0)
+        $sextoChar = strlen($rfcClean) >= 6 ? $rfcClean[5] : null;
+        if ($sextoChar !== null && ! ctype_digit($sextoChar) && strlen($rfcClean) >= 7) {
+            $sextoChar = $rfcClean[6];
+        }
+
+        $diasExtra = match ($sextoChar) {
+            '1', '2' => 1,
+            '3', '4' => 2,
+            '5', '6' => 3,
+            '7', '8' => 4,
+            '9', '0' => 5,
+            default  => 0,
+        };
+
+        $fechaFacilidad = $diasExtra > 0 ? $base17->copy()->addWeekdays($diasExtra) : $base17->copy();
+
+        return [
+            'fecha_limite_legal'     => $base17->toDateString(),
+            'sexto_digito_rfc'       => $sextoChar,
+            'dias_habiles_extra'     => $diasExtra,
+            'fecha_limite_facilidad' => $fechaFacilidad->toDateString(),
+        ];
+    }
 }

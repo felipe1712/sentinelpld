@@ -137,7 +137,10 @@
                             <input type="number" step="0.01" min="0" name="contribuciones_accesorios" class="form-control" value="{{ old('contribuciones_accesorios', '0') }}">
                         </div>
 
-                        @include('atestia.actos.partials.fep_formatos')
+                        @include('atestia.actos.partials.sat_campos_dinamicos')
+                        @if(!empty($esFedatario))
+                            @include('atestia.actos.partials.fep_formatos')
+                        @endif
 
                         <button type="submit" class="btn btn-primary w-100">Guardar, Evaluar y Generar XML</button>
                     </form>

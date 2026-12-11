@@ -20,7 +20,8 @@ class AtestiaActo extends Model
         'fecha_otorgamiento', 'fecha_protocolizacion', 'valor_precio', 'valor_catastral',
         'valor_comercial', 'monto_garantia', 'contribuciones_accesorios', 'monto_comision',
         'monto_computable_umbral', 'uma_valor_aplicado', 'valor_en_umas', 'requiere_identificacion', 'moneda',
-        'excepcion_financiera', 'fe_publica_en_avaluo', 'estado', 'abstencion_motivo',
+        'excepcion_financiera', 'es_primera_venta', 'excepcion_art27_bis',
+        'fe_publica_en_avaluo', 'estado', 'abstencion_motivo',
         'excepcion_firmada_por', 'excepcion_motivo', 'fecha_cierre', 'created_by',
     ];
 
@@ -43,6 +44,8 @@ class AtestiaActo extends Model
         'valor_en_umas'             => 'decimal:2',
         'requiere_identificacion'   => 'boolean',
         'excepcion_financiera'      => 'boolean',
+        'es_primera_venta'          => 'boolean',
+        'excepcion_art27_bis'       => 'boolean',
         'fe_publica_en_avaluo'      => 'boolean',
     ];
 

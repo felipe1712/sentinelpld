@@ -22,6 +22,7 @@ class AtestiaActividadVulnerable extends Model
         'aplica_art32_efectivo',
         'art32_umbral_umas',
         'subactos_json',
+        'tooltips_json',
         'notas_normativas',
         'estatus_fuente',
         'activo',
@@ -35,6 +36,7 @@ class AtestiaActividadVulnerable extends Model
         'aplica_art32_efectivo'      => 'boolean',
         'art32_umbral_umas'          => 'decimal:2',
         'subactos_json'              => 'array',
+        'tooltips_json'              => 'array',
         'activo'                     => 'boolean',
     ];
 

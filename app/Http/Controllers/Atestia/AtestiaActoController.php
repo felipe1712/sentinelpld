@@ -9,12 +9,14 @@ use App\Models\AtestiaAlerta;
 use App\Models\AtestiaCliente;
 use App\Models\AtestiaNotaria;
 use App\Models\AtestiaPago;
+use App\Models\AtestiaSatFormatoCampo;
 use App\Services\Atestia\ActoThresholdAndAccumulationService;
 use App\Services\Atestia\AtestiaAlertEngineService;
 use App\Services\Atestia\AvisoCalendarService;
 use App\Services\Atestia\CashMonitorService;
 use App\Services\Atestia\FepXmlGeneratorService;
 use App\Services\Atestia\M10VerificacionService;
+use App\Services\Atestia\SatAvisoVdesXmlService;
 use Illuminate\Http\Request;
 
 class AtestiaActoController extends Controller
@@ -36,9 +38,14 @@ class AtestiaActoController extends Controller
             ->orderBy('nombre_razon_social')
             ->get();
 
+        $satCampos = AtestiaSatFormatoCampo::where('actividad_clave', $actividadClave)
+            ->orderBy('orden')
+            ->get()
+            ->groupBy('hoja');
+
         return view('atestia.actos.index', compact(
             'actos', 'clientes', 'apartado', 'catalogo', 'fepCatalogos',
-            'actividad', 'actividadClave', 'esFedatario'
+            'actividad', 'actividadClave', 'esFedatario', 'satCampos'
         ));
     }
 
@@ -71,6 +78,8 @@ class AtestiaActoController extends Controller
             'monto_garantia'            => 'nullable|numeric|min:0',
             'contribuciones_accesorios' => 'nullable|numeric|min:0',
             'monto_comision'            => 'nullable|numeric|min:0',
+            'es_primera_venta'          => 'nullable|boolean',
+            'excepcion_art27_bis'       => 'nullable|boolean',
             'cliente_id'                => 'required|uuid|exists:atestia_clientes,id',
             'rol_parte'                 => 'required|string|max:32',
             'prioridad'                 => 'nullable|in:1,2',
@@ -132,6 +141,8 @@ class AtestiaActoController extends Controller
             'monto_garantia'             => $data['monto_garantia'] ?? 0,
             'contribuciones_accesorios'  => $data['contribuciones_accesorios'] ?? 0,
             'monto_comision'             => $data['monto_comision'] ?? 0,
+            'es_primera_venta'           => ! empty($data['es_primera_venta']),
+            'excepcion_art27_bis'        => ! empty($data['excepcion_art27_bis']),
             'estado'                     => 'evaluado',
             'created_by'                 => auth()->id(),
         ]);
@@ -150,6 +161,12 @@ class AtestiaActoController extends Controller
 
         if ($esFormatoFep) {
             $xmlSvc->generateAndSave($acto);
+        } elseif ($actividadClave === '17-V' && $eval['requiere_aviso']) {
+            $vdesXml = app(SatAvisoVdesXmlService::class)->buildVdesXml($acto, $notaria);
+            $acto->update([
+                'xml_generado'    => $vdesXml,
+                'xml_generado_en' => now(),
+            ]);
         }
 
         if ($eval['por_acumulacion']) {
@@ -208,17 +225,23 @@ class AtestiaActoController extends Controller
         return $redirect;
     }
 
-    public function downloadXml(string $id, FepXmlGeneratorService $xmlSvc)
+    public function downloadXml(string $id, FepXmlGeneratorService $xmlSvc, SatAvisoVdesXmlService $vdesSvc)
     {
         $acto = AtestiaActo::findOrFail($id);
-        $xml = $acto->xml_generado ?: $xmlSvc->generateAndSave($acto);
+        $xml = $acto->xml_generado;
+        if (! $xml) {
+            $xml = $acto->actividad_vulnerable_clave === '17-V'
+                ? $vdesSvc->buildVdesXml($acto)
+                : $xmlSvc->generateAndSave($acto);
+        }
 
         if (! $xml) {
             return back()->with('error', 'Este acto no tiene un formato XML UIF asociado.');
         }
 
         $inst = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($acto->instrumento_no ?: 'SN'));
-        $filename = "{$inst}_{$acto->subtipo}.xml";
+        $suffix = $acto->subtipo ?: ($acto->actividad_vulnerable_clave ?: 'aviso');
+        $filename = "{$inst}_{$suffix}.xml";
 
         return response($xml, 200, [
             'Content-Type'        => 'application/xml; charset=UTF-8',

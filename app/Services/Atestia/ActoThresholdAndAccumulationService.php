@@ -82,6 +82,11 @@ class ActoThresholdAndAccumulationService
             return $this->result($umas, false, false, false, null, $umaValor, null, $acto, $clave, $reqId);
         }
 
+        // Excepción Art. 27 Bis fr. III RCG para 17-V: primera venta con banca de desarrollo/vivienda y 100% vía Sistema Financiero
+        if ($clave === '17-V' && $acto->es_primera_venta && $acto->excepcion_art27_bis) {
+            return $this->result($umas, false, false, false, $actividad->canal_aviso ?: 'portal', $umaValor, (float) $actividad->umbral_aviso_umas, $acto, $clave, $reqId, true);
+        }
+
         $canal = $actividad->canal_aviso ?: 'portal';
 
         if ($actividad->umbral_aviso_tipo === 'siempre') {
@@ -192,7 +197,8 @@ class ActoThresholdAndAccumulationService
         ?float $umbralAplicableUmas,
         AtestiaActo $acto,
         string $clave = '17-XII-A',
-        bool $requiereIdentificacion = true
+        bool $requiereIdentificacion = true,
+        bool $exentoArt27Bis = false
     ): array {
         $fechaLimite = null;
         if ($requiereAviso) {
@@ -203,6 +209,7 @@ class ActoThresholdAndAccumulationService
         return [
             'actividad_clave'         => $clave,
             'requiere_identificacion' => $requiereIdentificacion,
+            'exento_art27_bis'        => $exentoArt27Bis,
             'valor_en_umas'           => $umas,
             'uma_aplicada'            => $umaAplicada,
             'umbral_aplicable_umas'   => $umbralAplicableUmas,

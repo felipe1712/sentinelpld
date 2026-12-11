@@ -4,11 +4,25 @@
 @section('main-content')
 <div class="container-fluid">
     <div class="row m-1">
-        <div class="col-12">
-            <h4 class="main-title">Calendario de Avisos LFPIORPI (Día 17 del mes siguiente)</h4>
-            <p class="text-muted">Uso exclusivo del Notario y Coordinador (Art. 63 fr. II). Los acuses se almacenan cifrados.</p>
+        <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h4 class="main-title mb-0">Calendario de Avisos LFPIORPI (Día 17 del mes siguiente)</h4>
+                <p class="text-muted mb-0">Uso exclusivo del Titular / Representante Encargado y Coordinador (Art. 63 fr. II). Los acuses se almacenan cifrados.</p>
+            </div>
+            <a href="{{ route('atestia.avisos.informe-ceros', ['mes' => now()->format('Ym')]) }}" class="btn btn-outline-primary btn-sm">
+                <i class="ti ti-file-download me-1"></i> Descargar Informe en Ceros (Anexo 14)
+            </a>
         </div>
     </div>
+
+    @if(!empty($facilidadRfc) && $facilidadRfc['dias_habiles_extra'] > 0)
+        <div class="alert alert-info py-2 mt-2">
+            <strong>Facilidad Administrativa SAT (6° dígito RFC: {{ $facilidadRfc['sexto_digito_rfc'] }}):</strong>
+            +{{ $facilidadRfc['dias_habiles_extra'] }} día(s) hábil(es) después del día 17.
+            Fecha límite legal: <strong>{{ $facilidadRfc['fecha_limite_legal'] }}</strong> ·
+            Con facilidad RFC: <strong>{{ $facilidadRfc['fecha_limite_facilidad'] }}</strong>.
+        </div>
+    @endif
 
     <div class="card">
         <div class="card-body table-responsive">
