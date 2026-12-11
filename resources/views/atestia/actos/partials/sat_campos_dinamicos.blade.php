@@ -43,7 +43,7 @@
             <h2 class="accordion-header">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSatCampos">
                     <i class="ti ti-file-spreadsheet me-2"></i>
-                    Campos Oficiales Formato SAT ({{ $satCampos->flatten()->count() }} campos en {{ $satCampos->count() }} secciones)
+                    Campos Oficiales Formato SAT
                 </button>
             </h2>
             <div id="collapseSatCampos" class="accordion-collapse collapse" data-bs-parent="#accordionSatCampos">
@@ -55,17 +55,48 @@
                                         data-bs-toggle="pill"
                                         data-bs-target="#sat-hoja-{{ \Illuminate\Support\Str::slug($hoja) }}"
                                         type="button">
-                                    {{ $hoja }} <span class="badge bg-secondary ms-1">{{ $campos->count() }}</span>
+                                    {{ $hoja }}
                                 </button>
                             </li>
                         @endforeach
                     </ul>
                     <div class="tab-content">
+                        @php
+                            $sectionTitles = [
+                                'datos generales',
+                                'los campos marcados con (*) son obligatorios.',
+                                'acto u operación',
+                                'tipo de operación',
+                                'datos del o los desarrollos inmobiliarios',
+                                'aportación a través de recursos propios',
+                                'aportación a través de socios',
+                                'aportación a través de terceros',
+                                'aportación a través de préstamo financiero',
+                                'aportación a través de préstamo no financiero',
+                                'aportación a través de finaciamiento bursátil',
+                                'aportación numerario',
+                                'aportación especie',
+                                'persona física',
+                                'persona moral',
+                                'fideicomiso',
+                                'domicilio nacional',
+                                'domicilio internacional',
+                                'datos del préstamo',
+                            ];
+                        @endphp
                         @foreach($satCampos as $hoja => $campos)
                             <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="sat-hoja-{{ \Illuminate\Support\Str::slug($hoja) }}">
                                 <div class="row">
                                     @foreach($campos as $campo)
-                                        @if(str_contains(strtolower($campo->tipo), 'seccion') || str_contains(strtolower($campo->tipo), 'sección'))
+                                        @php
+                                            $etLower = mb_strtolower(trim($campo->etiqueta), 'UTF-8');
+                                            $esSeccionReal = in_array($etLower, $sectionTitles, true)
+                                                || str_starts_with($etLower, 'datos de la aportación')
+                                                || str_starts_with($etLower, 'datos de contacto')
+                                                || str_starts_with($etLower, 'datos del represent')
+                                                || str_starts_with($etLower, 'datos del finacimiento');
+                                        @endphp
+                                        @if($esSeccionReal)
                                             <div class="col-12 mt-2 mb-1">
                                                 <h6 class="text-primary border-bottom pb-1 mb-1">{{ $campo->etiqueta }}</h6>
                                             </div>
@@ -84,7 +115,7 @@
                                                        name="datos_formato[v_des][{{ $hoja }}][{{ $campo->campo_key }}]"
                                                        class="form-control form-control-sm"
                                                        value="{{ old("datos_formato.v_des.{$hoja}.{$campo->campo_key}") }}"
-                                                       placeholder="{{ $campo->tipo }}">
+                                                       placeholder="{{ str_contains(strtolower($campo->tipo), 'opcional') ? 'Opcional' : $campo->tipo }}">
                                             </div>
                                         @endif
                                     @endforeach
