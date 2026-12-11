@@ -115,7 +115,7 @@
                                                        name="datos_formato[v_des][{{ $hoja }}][{{ $campo->campo_key }}]"
                                                        class="form-control form-control-sm"
                                                        value="{{ old("datos_formato.v_des.{$hoja}.{$campo->campo_key}") }}"
-                                                       placeholder="{{ str_contains(strtolower($campo->tipo), 'opcional') ? 'Opcional' : $campo->tipo }}">
+                                                       placeholder="{{ $campo->tipo === 'Obligatorio' ? '' : (str_contains(strtolower($campo->tipo), 'opcional') ? 'Opcional' : $campo->tipo) }}">
                                             </div>
                                         @endif
                                     @endforeach
