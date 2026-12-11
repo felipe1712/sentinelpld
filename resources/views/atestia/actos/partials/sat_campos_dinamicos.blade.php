@@ -30,7 +30,7 @@
                 <input class="form-check-input" type="checkbox" name="excepcion_art27_bis" value="1" id="chk-art27bis" {{ old('excepcion_art27_bis') ? 'checked' : '' }}>
                 <label class="form-check-label" for="chk-art27bis"
                        data-bs-toggle="tooltip"
-                       title="{{ $actividad->tooltips_json['excepcion_27bis'] ?? 'Art. 27 Bis fr. III RCG: Exento de aviso si hay recursos de banca de desarrollo/organismo de vivienda y 100% vía Sistema Financiero.' }}">
+                       title="{{ $actividad->tooltips_json['excepcion_27bis'] ?? 'Exento de aviso si hay recursos de banca de desarrollo/organismo de vivienda y 100% vía Sistema Financiero.' }}">
                     Excepción Art. 27 Bis fr. III (Banca de desarrollo / organismo de vivienda + 100% vía Sistema Financiero)
                     <i class="ti ti-help-circle text-info"></i>
                 </label>

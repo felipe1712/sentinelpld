@@ -18,15 +18,15 @@ class AtestiaInmobiliario17VSeeder extends Seeder
 
         // Tooltips de orientación basados en el Folleto SAT (Art. 17-V LFPIORPI)
         $tooltips = [
-            'identificacion' => 'Folleto SAT (Art. 18-I): Siempre debe identificarse de manera directa a la persona cliente o usuaria e integrar su expediente único previo o durante la operación.',
-            'umbral_aviso'   => 'Folleto SAT (Art. 17-V): Aviso obligatorio cuando la operación sea >= 8,025 UMA, sin considerar contribuciones ni demás accesorios.',
-            'acumulacion'    => 'Folleto SAT (Art. 17 penúltimo párrafo / Reglas Art. 19): Las operaciones individuales que en un periodo de 6 meses alcancen 8,025 UMA serán objeto de aviso.',
-            'excepcion_27bis'=> 'Folleto SAT (Reglas Art. 27 Bis fr. III): No serán objeto de aviso las primeras ventas cuando (a) los recursos provengan total o parcialmente de banca de desarrollo u organismos públicos de vivienda y (b) el 100% del precio se cubra vía Sistema Financiero.',
-            'facilidad_rfc'  => 'Folleto SAT: Facilidad administrativa por 6° dígito del RFC tras el día 17: 1-2 (+1 día hábil), 3-4 (+2 días hábiles), 5-6 (+3 días hábiles), 7-8 (+4 días hábiles), 9-0 (+5 días hábiles).',
-            'efectivo_art32' => 'Folleto SAT (Art. 32 fr. I): Prohibido pagar o aceptar efectivo o metales preciosos en inmuebles >= 8,025 UMA, aun por conducto de Entidad Financiera.',
-            'bc_pf'          => 'Folleto SAT (Art. 18-III): En Persona Física debe recabarse constancia firmada por los participantes sobre si conoce o no la existencia de un Beneficiario Controlador.',
-            'informe_ceros'  => 'Folleto SAT (Reglas Art. 25): Si no hubo operaciones avisables o todas cayeron en Art. 27 Bis fr. III, debe presentarse Informe en ceros a más tardar el día 17 del mes siguiente.',
-            'resguardo'      => 'Folleto SAT (Art. 18-IV): Conservar documentación soporte, correspondencia comercial y análisis previos por al menos 10 años.',
+            'identificacion' => 'Siempre debe identificarse de manera directa a la persona cliente o usuaria e integrar su expediente único previo o durante la operación.',
+            'umbral_aviso'   => 'Aviso obligatorio cuando la operación sea >= 8,025 UMA, sin considerar contribuciones ni demás accesorios.',
+            'acumulacion'    => 'Las operaciones individuales que en un periodo de 6 meses alcancen 8,025 UMA serán objeto de aviso.',
+            'excepcion_27bis'=> 'No serán objeto de aviso las primeras ventas cuando (a) los recursos provengan total o parcialmente de banca de desarrollo u organismos públicos de vivienda y (b) el 100% del precio se cubra vía Sistema Financiero.',
+            'facilidad_rfc'  => 'Facilidad administrativa por 6° dígito del RFC tras el día 17: 1-2 (+1 día hábil), 3-4 (+2 días hábiles), 5-6 (+3 días hábiles), 7-8 (+4 días hábiles), 9-0 (+5 días hábiles).',
+            'efectivo_art32' => 'Prohibido pagar o aceptar efectivo o metales preciosos en inmuebles >= 8,025 UMA, aun por conducto de Entidad Financiera.',
+            'bc_pf'          => 'En Persona Física debe recabarse constancia firmada por los participantes sobre si conoce o no la existencia de un Beneficiario Controlador.',
+            'informe_ceros'  => 'Si no hubo operaciones avisables o todas cayeron en Art. 27 Bis fr. III, debe presentarse Informe en ceros a más tardar el día 17 del mes siguiente.',
+            'resguardo'      => 'Conservar documentación soporte, correspondencia comercial y análisis previos por al menos 10 años.',
         ];
 
         AtestiaActividadVulnerable::where('clave', '17-V')->update([
