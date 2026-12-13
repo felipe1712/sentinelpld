@@ -192,7 +192,7 @@
                                     </td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1 mb-1">
-                                            @if($acto->xml_generado || ($acto->subtipo && array_key_exists($acto->subtipo, $fepCatalogos['formatos'] ?? [])))
+                                            @if(! $acto->excepcion_art27_bis && $acto->estado !== 'bloqueado_efectivo' && ($acto->xml_generado || ($acto->subtipo && array_key_exists($acto->subtipo, $fepCatalogos['formatos'] ?? []))))
                                                 <a href="{{ route('atestia.actos.xml', $acto->id) }}" class="btn btn-xs btn-outline-dark" title="Descargar XML UIF">
                                                     <i class="ti ti-file-code"></i> XML
                                                 </a>

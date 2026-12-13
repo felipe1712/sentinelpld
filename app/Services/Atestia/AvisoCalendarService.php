@@ -149,4 +149,44 @@ class AvisoCalendarService
             'fecha_limite_facilidad' => $fechaFacilidad->toDateString(),
         ];
     }
+
+    /**
+     * Consolida avisos mensuales abiertos que compartan (tenant_id, notaria_id, canal, fecha_limite).
+     */
+    public function consolidateMonthlyAvisos(?int $tenantId = null): int
+    {
+        $query = AtestiaAviso::where('tipo', 'mensual')
+            ->whereIn('estado', ['borrador', 'pendiente_de_formato', 'listo_para_presentar'])
+            ->orderBy('created_at');
+
+        if ($tenantId !== null) {
+            $query->where('tenant_id', $tenantId);
+        }
+
+        $grupos = $query->get()->groupBy(function (AtestiaAviso $a) {
+            return implode('|', [
+                $a->tenant_id,
+                $a->notaria_id,
+                $a->canal,
+                $a->fecha_limite?->toDateString() ?? '',
+            ]);
+        });
+
+        $fusionados = 0;
+        foreach ($grupos as $avisos) {
+            if ($avisos->count() <= 1) {
+                continue;
+            }
+            $principal = $avisos->first();
+            $todosActos = $avisos->flatMap(fn ($a) => (array) $a->acto_ids)->unique()->values()->all();
+            $principal->update(['acto_ids' => $todosActos]);
+
+            foreach ($avisos->slice(1) as $duplicado) {
+                $duplicado->delete();
+                $fusionados++;
+            }
+        }
+
+        return $fusionados;
+    }
 }

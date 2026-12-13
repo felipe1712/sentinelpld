@@ -32,13 +32,13 @@ class AtestiaAlertEngineService
         }
 
         // A10 [ORPI]: Precio vs valor catastral/avalúo con brecha > param%
-        $brechaMax = (float) AtestiaParametro::getValor('brecha_catastral_pct', 25);
+        $brechaMax = (float) AtestiaParametro::getValor('brecha_catastral_pct', 45);
         $precio = (float) $acto->valor_precio;
         $ref = max((float) $acto->valor_catastral, (float) $acto->valor_comercial);
         if ($precio > 0 && $ref > 0) {
             $brechaPct = (abs($precio - $ref) / $ref) * 100.0;
             if ($brechaPct > $brechaMax) {
-                $created[] = $this->createAlert($acto, $cliente, 'A10', 'MEDIA', "Precio vs valor catastral/avalúo con brecha > {$brechaMax}% [ORPI]", true, [
+                $created[] = $this->createAlert($acto, $cliente, 'A10', 'INFORMATIVA', "Precio vs valor catastral/avalúo con brecha > {$brechaMax}% [ORPI]", true, [
                     'brecha_pct' => round($brechaPct, 2),
                     'umbral_pct' => $brechaMax,
                 ]);

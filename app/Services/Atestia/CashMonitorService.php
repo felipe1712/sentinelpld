@@ -31,6 +31,23 @@ class CashMonitorService
             $pago->update(['bloqueado_art32' => true]);
             $acto->update(['estado' => 'bloqueado_efectivo']);
 
+            // Retirar acto bloqueado del calendario de avisos mensuales pendientes
+            $avisos = \App\Models\AtestiaAviso::where('tenant_id', $acto->tenant_id)
+                ->where('tipo', 'mensual')
+                ->whereIn('estado', ['borrador', 'pendiente_de_formato', 'listo_para_presentar'])
+                ->get();
+            foreach ($avisos as $aviso) {
+                $ids = (array) $aviso->acto_ids;
+                if (in_array($acto->id, $ids, true)) {
+                    $restantes = array_values(array_diff($ids, [$acto->id]));
+                    if (empty($restantes)) {
+                        $aviso->delete();
+                    } else {
+                        $aviso->update(['acto_ids' => $restantes]);
+                    }
+                }
+            }
+
             AtestiaAlerta::create([
                 'tenant_id'    => $acto->tenant_id,
                 'notaria_id'   => $acto->notaria_id,

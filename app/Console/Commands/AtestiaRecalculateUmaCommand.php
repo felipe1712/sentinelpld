@@ -16,8 +16,11 @@ class AtestiaRecalculateUmaCommand extends Command
 
     protected $description = 'Recalcula actos existentes con la UMA vigente por fecha de otorgamiento e invalida alertas/avisos falsos (F-01, F-14, F-17).';
 
-    public function handle(ActoThresholdAndAccumulationService $thresholdSvc, CashMonitorService $cashSvc): int
-    {
+    public function handle(
+        ActoThresholdAndAccumulationService $thresholdSvc,
+        CashMonitorService $cashSvc,
+        \App\Services\Atestia\AvisoCalendarService $calendarSvc
+    ): int {
         $actos = AtestiaActo::with('pagos')->get();
         $recalculados = 0;
         $alertasCerradas = 0;
@@ -27,10 +30,13 @@ class AtestiaRecalculateUmaCommand extends Command
             $eval = $thresholdSvc->evaluateActo($acto);
             $recalculados++;
 
-            if (! $eval['requiere_aviso']) {
-                // Eliminar borradores de avisos generados falsamente por UMA 2025
+            if (! $eval['requiere_aviso'] || $acto->estado === 'bloqueado_efectivo') {
+                if ($acto->xml_generado !== null) {
+                    $acto->update(['xml_generado' => null, 'xml_generado_en' => null]);
+                }
+                // Eliminar borradores de avisos generados falsamente o de actos bloqueados
                 $avisos = AtestiaAviso::where('tenant_id', $acto->tenant_id)
-                    ->whereIn('estado', ['borrador', 'pendiente_de_formato'])
+                    ->whereIn('estado', ['borrador', 'pendiente_de_formato', 'listo_para_presentar'])
                     ->get();
 
                 foreach ($avisos as $aviso) {
@@ -76,7 +82,8 @@ class AtestiaRecalculateUmaCommand extends Command
             $this->info('Registros de prueba PRUEBA-* eliminados.');
         }
 
-        $this->info("Actos recalculados: {$recalculados}. Alertas invalidadas: {$alertasCerradas}. Avisos falsos eliminados: {$avisosEliminados}.");
+        $fusionados = $calendarSvc->consolidateMonthlyAvisos();
+        $this->info("Actos recalculados: {$recalculados}. Alertas invalidadas: {$alertasCerradas}. Avisos falsos eliminados: {$avisosEliminados}. Avisos mensuales consolidados: {$fusionados}.");
 
         return self::SUCCESS;
     }

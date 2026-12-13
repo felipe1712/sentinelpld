@@ -126,7 +126,7 @@ return [
         ],
         [
             'clave' => 'brecha_catastral_pct',
-            'valor' => '25',
+            'valor' => '45',
             'tipo' => 'decimal',
             'vigente_desde' => '2026-11-30',
             'fuente' => 'Indicador propio ORPI (A10) - Metodología EBR',
