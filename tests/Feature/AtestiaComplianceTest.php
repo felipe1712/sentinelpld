@@ -133,7 +133,7 @@ class AtestiaComplianceTest extends TestCase
             'tenant_id' => $this->tenant->id,
             'acto_id'   => $acto->id,
             'forma'     => 'efectivo',
-            'monto'     => 1000000.00,
+            'monto'     => 100000.00,
             'fecha'     => '2027-02-01',
         ]);
 

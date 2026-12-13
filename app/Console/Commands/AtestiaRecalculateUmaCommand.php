@@ -53,6 +53,14 @@ class AtestiaRecalculateUmaCommand extends Command
                 }
             }
 
+            // Revalidar pagos en efectivo pendientes de bloqueo (ej. acto 14704)
+            $acto->refresh();
+            foreach ($acto->pagos as $pago) {
+                if ($pago->forma === 'efectivo' && ! $pago->bloqueado_art32) {
+                    $cashSvc->validatePago($acto, $pago);
+                }
+            }
+
             // Revalidar alertas A08/A09 si el acto estaba bloqueado o bajo el umbral real
             $acto->refresh();
             $umbralArt32 = ($acto->apartado === 'A' && $acto->tipo_inciso === 'a') ? 8025.0 : 3210.0;

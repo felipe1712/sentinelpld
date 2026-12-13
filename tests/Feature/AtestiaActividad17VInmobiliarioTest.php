@@ -196,7 +196,7 @@ class AtestiaActividad17VInmobiliarioTest extends TestCase
         $ebrInst = app(\App\Services\Atestia\AtestiaNotariaEbrService::class)->generateInstitutionalReport($this->notaria);
         $this->assertGreaterThan(0, $ebrInst['componentes']['mezcla_actos']);
 
-        // Pago chico en efectivo ($50k) en acto grande ($2M) -> alerta A08 ALTA sin bloquear
+        // Pago chico en efectivo ($50k) en acto grande ($2M) -> bloquea y genera A08 CRITICA (Art. 32 / T04)
         $acto2M = AtestiaActo::create([
             'tenant_id' => $this->tenant->id, 'notaria_id' => $this->notaria->id,
             'actividad_vulnerable_clave' => '17-V', 'apartado' => 'G', 'tipo_inciso' => 'a',
@@ -208,8 +208,7 @@ class AtestiaActividad17VInmobiliarioTest extends TestCase
             'forma' => 'efectivo', 'monto' => 50000.00, 'fecha' => '2026-12-10',
         ]);
         $res50k = app(\App\Services\Atestia\CashMonitorService::class)->validatePago($acto2M->fresh(), $pago50k);
-        $this->assertFalse($res50k['bloqueado_art32']);
-        $this->assertTrue($res50k['alerta_preventiva_efectivo']);
-        $this->assertNotEquals('bloqueado_efectivo', $acto2M->fresh()->estado);
+        $this->assertTrue($res50k['bloqueado_art32']);
+        $this->assertEquals('bloqueado_efectivo', $acto2M->fresh()->estado);
     }
 }
