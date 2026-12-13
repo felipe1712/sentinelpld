@@ -29,8 +29,17 @@ class AtestiaNotariaEbrService
             ->get();
 
         $totalActos = max(1, $actos->count());
-        $actosSiempreAviso = $actos->whereIn('tipo_inciso', ['b', 'c', 'e'])->count();
-        $mezclaActos = round(($actosSiempreAviso / $totalActos) * 100, 2);
+        $actoIdsConAviso = \App\Models\AtestiaAviso::where('notaria_id', $notaria->id)
+            ->get()
+            ->flatMap(fn ($av) => (array) $av->acto_ids)
+            ->unique()
+            ->all();
+
+        $actosObligados = $actos->filter(function ($a) use ($actoIdsConAviso) {
+            return in_array($a->id, $actoIdsConAviso, true)
+                || in_array($a->tipo_inciso, ['b', 'c', 'e'], true);
+        })->count();
+        $mezclaActos = round(($actosObligados / $totalActos) * 100, 2);
 
         $grados = AtestiaGradoRiesgo::where('notaria_id', $notaria->id)
             ->where('calculado_en', '>=', now()->subMonths(12))
@@ -81,7 +90,7 @@ class AtestiaNotariaEbrService
                     'valor'    => $mezclaActos,
                     'peso'     => 0.30,
                     'aporte'   => round(0.30 * $mezclaActos, 2),
-                    'fuente'   => "{$actosSiempreAviso} de {$actos->count()} actos con aviso obligatorio (A-b, A-c, A-e)",
+                    'fuente'   => "{$actosObligados} de {$actos->count()} actos con aviso / obligación directa",
                 ],
                 [
                     'elemento' => 'Mezcla de Clientes (30%)',

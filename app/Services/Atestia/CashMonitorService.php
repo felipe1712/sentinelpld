@@ -24,48 +24,80 @@ class CashMonitorService
         $umaAplicada = (float) ($acto->uma_valor_aplicado ?: AtestiaParametro::getValor('uma_diaria_mxn', 117.31, $fechaRef));
 
         $bloqueado = false;
+        $alertaPreventivaEfectivo = false;
         $faltaComprobante = false;
 
         if ($umbralEfectivo !== null && $pago->forma === 'efectivo' && (float) $acto->valor_en_umas >= $umbralEfectivo) {
-            $bloqueado = true;
-            $pago->update(['bloqueado_art32' => true]);
-            $acto->update(['estado' => 'bloqueado_efectivo']);
+            $efectivoTotalMxn = (float) AtestiaPago::where('acto_id', $acto->id)
+                ->where('forma', 'efectivo')
+                ->sum('monto');
+            $efectivoTotalUmas = $umaAplicada > 0 ? round($efectivoTotalMxn / $umaAplicada, 2) : 0.0;
 
-            // Retirar acto bloqueado del calendario de avisos mensuales pendientes
-            $avisos = \App\Models\AtestiaAviso::where('tenant_id', $acto->tenant_id)
-                ->where('tipo', 'mensual')
-                ->whereIn('estado', ['borrador', 'pendiente_de_formato', 'listo_para_presentar'])
-                ->get();
-            foreach ($avisos as $aviso) {
-                $ids = (array) $aviso->acto_ids;
-                if (in_array($acto->id, $ids, true)) {
-                    $restantes = array_values(array_diff($ids, [$acto->id]));
-                    if (empty($restantes)) {
-                        $aviso->delete();
-                    } else {
-                        $aviso->update(['acto_ids' => $restantes]);
+            if ($efectivoTotalUmas >= $umbralEfectivo) {
+                $bloqueado = true;
+                $pago->update(['bloqueado_art32' => true]);
+                $acto->update(['estado' => 'bloqueado_efectivo']);
+
+                // Retirar acto bloqueado del calendario de avisos mensuales pendientes
+                $avisos = \App\Models\AtestiaAviso::where('tenant_id', $acto->tenant_id)
+                    ->where('tipo', 'mensual')
+                    ->whereIn('estado', ['borrador', 'pendiente_de_formato', 'listo_para_presentar'])
+                    ->get();
+                foreach ($avisos as $aviso) {
+                    $ids = (array) $aviso->acto_ids;
+                    if (in_array($acto->id, $ids, true)) {
+                        $restantes = array_values(array_diff($ids, [$acto->id]));
+                        if (empty($restantes)) {
+                            $aviso->delete();
+                        } else {
+                            $aviso->update(['acto_ids' => $restantes]);
+                        }
                     }
                 }
-            }
 
-            AtestiaAlerta::create([
-                'tenant_id'    => $acto->tenant_id,
-                'notaria_id'   => $acto->notaria_id,
-                'acto_id'      => $acto->id,
-                'regla_id'     => 'A08',
-                'es_orpi'      => false,
-                'severidad'    => 'CRITICA',
-                'estado'       => 'nueva',
-                'titulo'       => 'Intento de pago en efectivo en supuesto prohibido (Art. 32 LFPIORPI)',
-                'detalle_json' => [
-                    'pago_id'       => $pago->id,
-                    'monto'         => $pago->monto,
-                    'valor_en_umas' => $acto->valor_en_umas,
-                    'umbral_art32'  => $umbralEfectivo,
-                    'uma_aplicada'  => $umaAplicada,
-                ],
-                'sla_vence_en' => now()->endOfDay(),
-            ]);
+                AtestiaAlerta::create([
+                    'tenant_id'    => $acto->tenant_id,
+                    'notaria_id'   => $acto->notaria_id,
+                    'acto_id'      => $acto->id,
+                    'regla_id'     => 'A08',
+                    'es_orpi'      => false,
+                    'severidad'    => 'CRITICA',
+                    'estado'       => 'nueva',
+                    'titulo'       => 'Pago en efectivo supera el tope permitido (Bloqueo Art. 32 LFPIORPI)',
+                    'detalle_json' => [
+                        'pago_id'             => $pago->id,
+                        'monto'               => $pago->monto,
+                        'efectivo_total_mxn'  => $efectivoTotalMxn,
+                        'efectivo_total_umas' => $efectivoTotalUmas,
+                        'valor_en_umas'       => $acto->valor_en_umas,
+                        'umbral_art32'        => $umbralEfectivo,
+                        'uma_aplicada'        => $umaAplicada,
+                    ],
+                    'sla_vence_en' => now()->endOfDay(),
+                ]);
+            } else {
+                $alertaPreventivaEfectivo = true;
+                AtestiaAlerta::create([
+                    'tenant_id'    => $acto->tenant_id,
+                    'notaria_id'   => $acto->notaria_id,
+                    'acto_id'      => $acto->id,
+                    'regla_id'     => 'A08',
+                    'es_orpi'      => false,
+                    'severidad'    => 'ALTA',
+                    'estado'       => 'nueva',
+                    'titulo'       => 'Pago parcial en efectivo en acto >= tope Art. 32 (requiere revisión)',
+                    'detalle_json' => [
+                        'pago_id'             => $pago->id,
+                        'monto'               => $pago->monto,
+                        'efectivo_total_mxn'  => $efectivoTotalMxn,
+                        'efectivo_total_umas' => $efectivoTotalUmas,
+                        'valor_en_umas'       => $acto->valor_en_umas,
+                        'umbral_art32'        => $umbralEfectivo,
+                        'uma_aplicada'        => $umaAplicada,
+                    ],
+                    'sla_vence_en' => now()->addWeekdays(2),
+                ]);
+            }
         }
 
         if ((float) $acto->valor_en_umas >= $umbralArt33 && empty($pago->comprobante_ref)) {
@@ -91,8 +123,9 @@ class CashMonitorService
         }
 
         return [
-            'bloqueado_art32'   => $bloqueado,
-            'falta_comprobante' => $faltaComprobante,
+            'bloqueado_art32'            => $bloqueado,
+            'alerta_preventiva_efectivo' => $alertaPreventivaEfectivo,
+            'falta_comprobante'          => $faltaComprobante,
             'valor_en_umas'     => (float) $acto->valor_en_umas,
             'umbral_art32'      => $umbralEfectivo,
             'uma_aplicada'      => $umaAplicada,

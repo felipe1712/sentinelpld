@@ -191,5 +191,25 @@ class AtestiaActividad17VInmobiliarioTest extends TestCase
         $this->get(route('atestia.alertas.index'))->assertOk();
         $this->get(route('atestia.clientes.show', $cliente->id))->assertOk();
         $this->get(route('atestia.avisos.index'))->assertOk();
+
+        // Mezcla de Actos en Auditoría (M3) debe contar los actos de 17-V con aviso
+        $ebrInst = app(\App\Services\Atestia\AtestiaNotariaEbrService::class)->generateInstitutionalReport($this->notaria);
+        $this->assertGreaterThan(0, $ebrInst['componentes']['mezcla_actos']);
+
+        // Pago chico en efectivo ($50k) en acto grande ($2M) -> alerta A08 ALTA sin bloquear
+        $acto2M = AtestiaActo::create([
+            'tenant_id' => $this->tenant->id, 'notaria_id' => $this->notaria->id,
+            'actividad_vulnerable_clave' => '17-V', 'apartado' => 'G', 'tipo_inciso' => 'a',
+            'fecha_otorgamiento' => '2026-12-10', 'valor_precio' => 2000000.00,
+        ]);
+        app(ActoThresholdAndAccumulationService::class)->evaluateActo($acto2M);
+        $pago50k = \App\Models\AtestiaPago::create([
+            'tenant_id' => $this->tenant->id, 'acto_id' => $acto2M->id,
+            'forma' => 'efectivo', 'monto' => 50000.00, 'fecha' => '2026-12-10',
+        ]);
+        $res50k = app(\App\Services\Atestia\CashMonitorService::class)->validatePago($acto2M->fresh(), $pago50k);
+        $this->assertFalse($res50k['bloqueado_art32']);
+        $this->assertTrue($res50k['alerta_preventiva_efectivo']);
+        $this->assertNotEquals('bloqueado_efectivo', $acto2M->fresh()->estado);
     }
 }

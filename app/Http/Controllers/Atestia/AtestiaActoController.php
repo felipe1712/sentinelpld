@@ -326,7 +326,12 @@ class AtestiaActoController extends Controller
 
         if ($res['bloqueado_art32']) {
             return redirect()->route('atestia.actos.index')
-                ->with('error', "BLOQUEO Art. 32 LFPIORPI: Pago en efectivo prohibido. Acto: {$res['valor_en_umas']} UMA (Umbral Art. 32: {$res['umbral_art32']} UMA · UMA usada: \${$res['uma_aplicada']}). Se generó alerta crítica A08.");
+                ->with('error', "BLOQUEO Art. 32 LFPIORPI: El efectivo acumulado supera el tope permitido ({$res['umbral_art32']} UMA). Se generó alerta crítica A08.");
+        }
+
+        if (! empty($res['alerta_preventiva_efectivo'])) {
+            return redirect()->route('atestia.actos.index')
+                ->with('warning', "Pago parcial en efectivo registrado en acto >= {$res['umbral_art32']} UMA. El acto no se bloqueó, pero se generó alerta A08 (ALTA) para revisión.");
         }
 
         return redirect()->route('atestia.actos.index')
